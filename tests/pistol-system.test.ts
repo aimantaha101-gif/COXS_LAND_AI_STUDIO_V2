@@ -43,3 +43,20 @@ test('procedural pistol models include slide, frame, magazine and muzzle flash',
     assert.equal(model.muzzleFlash.visible, true); model.dispose();
   }
 });
+
+import { createHumanoidRig } from '../src/engine/render/humanoidMesh.ts';
+
+test('player rig switches between rifle and all four pistol variants', () => {
+  const rig = createHumanoidRig({
+    suitHex: 0x2f6f4e, vestHex: 0x3b4436, skinHex: 0xc2936d,
+    helmetHex: 0x2d3a2c, visorHex: 0x1e293b, withRifle: true, withBackpack: true,
+  });
+  rig.setWeapon('wpn-p3');
+  assert.equal(rig.rightArm.children.some((child) => child.name === 'coxs-pistol-wpn-p3' && child.visible), true);
+  assert.equal(rig.rightArm.children.some((child) => child.name === 'coxs-pistol-wpn-p1' && child.visible), false);
+  rig.updateWeaponAnimation(1 / 60, true, 0);
+  rig.setMuzzleFlash(true);
+  rig.setWeapon('wpn-r1');
+  assert.equal(rig.rightArm.children.some((child) => child.name === 'coxs-pistol-wpn-p3' && child.visible), false);
+  rig.dispose();
+});
