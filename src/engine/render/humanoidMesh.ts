@@ -188,6 +188,8 @@ export function createHumanoidRig(opts: {
   const weaponMuzzleFlashes = [muzzleFlash, smgFlash, sksFlash, sniperFlash, shotgunFlash, lmgFlash];
 
   let pistolRecoil = 0;
+  let firearmRecoil = 0;
+  let activeFirearmGroup: THREE.Group | null = null;
 
   return {
     group,
@@ -224,12 +226,28 @@ export function createHumanoidRig(opts: {
       for (const model of pistolModels) model.group.visible = isPistol && model === selected;
       const hasRifleModel = weaponVariants.some((variant) => Boolean(weaponId && variant.ids.includes(weaponId)));
       rifleGun.visible = opts.withRifle && !isPistol && hasRifleModel;
-      for (const variant of weaponVariants) variant.group.visible = Boolean(weaponId && variant.ids.includes(weaponId));
+      activeFirearmGroup = null;
+      for (const variant of weaponVariants) {
+        const selectedVariant = Boolean(weaponId && variant.ids.includes(weaponId));
+        variant.group.visible = selectedVariant;
+        if (selectedVariant) activeFirearmGroup = variant.group;
+      }
+      firearmRecoil = 0;
     },
     updateWeaponAnimation(dtSeconds: number, firing: boolean, reloadProgress = 0): void {
-      pistolRecoil = firing ? 1 : Math.max(0, pistolRecoil - Math.max(0, dtSeconds) * 8.8);
+      const dt = Math.max(0, Math.min(0.1, dtSeconds));
+      pistolRecoil = firing ? 1 : Math.max(0, pistolRecoil - dt * 8.8);
       pistol.setRecoil(pistolRecoil);
       pistol.setReloadProgress(reloadProgress);
+      firearmRecoil = firing ? 1 : Math.max(0, firearmRecoil - dt * 6.5);
+      if (activeFirearmGroup) {
+        const reloadWave = reloadProgress > 0 && reloadProgress < 1
+          ? Math.sin(reloadProgress * Math.PI)
+          : 0;
+        activeFirearmGroup.position.z = -0.045 * firearmRecoil - 0.025 * reloadWave;
+        activeFirearmGroup.rotation.x = 0.11 * firearmRecoil + 0.08 * reloadWave;
+        activeFirearmGroup.rotation.y = 0;
+      }
     },
     setHitReaction(intensity: number): void {
       const k = Math.max(0, Math.min(1, intensity));
