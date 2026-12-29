@@ -49,6 +49,10 @@ export const WEAPON_CATALOG: readonly WeaponDef[] = [
   { id: 'wpn-c5', name: 'Squall PDW', weaponClass: 'closeRange', rarity: 'rare', damage: 16, fireRatePerSec: 11.2, rangeMeters: 30, spreadRad: 0.048, movePenalty: 0.05, reloadSec: 1.65, magazineSize: 34, reserveStart: 102, armyCampExclusive: false },
   { id: 'wpn-c6', name: 'Dockside Ripper', weaponClass: 'closeRange', rarity: 'epic', damage: 18, fireRatePerSec: 12.0, rangeMeters: 32, spreadRad: 0.045, movePenalty: 0.05, reloadSec: 1.8, magazineSize: 36, reserveStart: 108, armyCampExclusive: true },
 
+  // Named familiar archetypes requested for the COXS LAND arsenal.
+  { id: 'wpn-ump1', name: 'UMP-Style Compact SMG', weaponClass: 'closeRange', rarity: 'uncommon', damage: 15, fireRatePerSec: 8.2, rangeMeters: 34, spreadRad: 0.052, movePenalty: 0.04, reloadSec: 2.0, magazineSize: 25, reserveStart: 100, armyCampExclusive: false },
+  { id: 'wpn-sks1', name: 'SKS-Style Marksman Rifle', weaponClass: 'sniper', rarity: 'rare', damage: 48, fireRatePerSec: 2.1, rangeMeters: 125, spreadRad: 0.009, movePenalty: 0.13, reloadSec: 2.8, magazineSize: 10, reserveStart: 40, armyCampExclusive: false },
+
   // 4 Long-range / Support
   { id: 'wpn-sp1', name: 'Scout Crossbow', weaponClass: 'support', rarity: 'uncommon', damage: 46, fireRatePerSec: 0.85, rangeMeters: 70, spreadRad: 0.015, movePenalty: 0.06, reloadSec: 2.0, magazineSize: 1, reserveStart: 16, armyCampExclusive: false },
   { id: 'wpn-sp2', name: 'Harbor LMG', weaponClass: 'support', rarity: 'rare', damage: 22, fireRatePerSec: 8.5, rangeMeters: 72, spreadRad: 0.042, movePenalty: 0.2, reloadSec: 3.8, magazineSize: 60, reserveStart: 120, armyCampExclusive: true },
