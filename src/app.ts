@@ -775,7 +775,7 @@ export function startApp(canvas: HTMLCanvasElement, onResetInput?: () => void) {
       gameplay.reloadActiveWeapon();
       const active = gameplay.getActiveWeapon();
       if (active && active.state.reloadingSec > before) {
-        renderer.playWeaponReload();
+        renderer.playWeaponReload(findWeapon(active.state.defId)?.reloadSec ?? 1.45);
         audio.playEvent('combat.reload', { allowSynthFallback: true });
       }
       pushHud(false);
