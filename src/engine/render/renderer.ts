@@ -140,6 +140,8 @@ export function createRenderer(
   let profile = quality;
   let lost = false;
   let simTime = 0;
+  let activeWeaponId = 'wpn-r1';
+  let pistolReloadTimer = 0;
   let appliedShadowSize = 0;
 
   // Live customizable third-person camera state initialized to current defaults.
@@ -213,6 +215,9 @@ export function createRenderer(
 
   return {
     setQuality,
+    playWeaponReload(): void {
+      if (activeWeaponId.startsWith('wpn-p')) pistolReloadTimer = 1.45;
+    },
     setCameraSettings(next: CameraSettings): void {
       camSettings = { ...next };
       if (Math.abs(appliedZoom - next.zoom) > 0.001) {
@@ -248,6 +253,7 @@ export function createRenderer(
       stones?: readonly ThrownStone[],
       playerHitIntensity = 0,
       playerDead = false,
+      weaponId = activeWeaponId,
     ): void {
       if (lost) return;
       const dt = Math.min(Math.max(dtSeconds, 0), 0.1);
@@ -286,6 +292,10 @@ export function createRenderer(
       islandScene.update(simTime, lighting, player.position, guards, fruits, stones);
       combatVfx.update(dt);
 
+      activeWeaponId = weaponId;
+      playerRig.setWeapon(weaponId);
+      pistolReloadTimer = Math.max(0, pistolReloadTimer - dt);
+      playerRig.updateWeaponAnimation(dt, playerMuzzleFlash, pistolReloadTimer > 0 ? 1 - pistolReloadTimer / 1.45 : 0);
       playerRig.group.position.set(x, y, z);
       playerRig.group.rotation.y = player.yaw;
       const speedNorm =
