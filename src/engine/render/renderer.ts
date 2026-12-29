@@ -300,7 +300,7 @@ export function createRenderer(
       playerRig.group.rotation.y = player.yaw;
       const speedNorm =
         player.moveState === 'run' ? 1.0 : player.moveState === 'walk' ? 0.55 : player.moveState === 'swim' ? 0.45 : 0;
-      playerRig.setStride(simTime, speedNorm, playerMuzzleFlash);
+      playerRig.setStride(simTime, speedNorm, activeWeaponId.startsWith('wpn-p') || playerMuzzleFlash);
       playerRig.setMuzzleFlash(playerMuzzleFlash);
       if (playerDead) {
         playerRig.setDeathPose(true);
