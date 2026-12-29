@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findWeapon, WEAPON_CATALOG, createWeaponState } from '../src/systems/gameplay/weaponCatalog.ts';
+import { STARTER_LOADOUT_WEAPON_IDS } from '../src/systems/gameplay/gameplayManager.ts';
 
 test('UMP-style SMG and SKS-style marksman profiles are available', () => {
   const ump = findWeapon('wpn-ump1');
@@ -26,4 +27,22 @@ test('all catalog entries have valid playable ammunition and timing values', () 
     assert.equal(state.defId, weapon.id);
     assert.equal(state.magazine, weapon.magazineSize);
   }
+});
+
+
+test('first playable starter loadout contains twelve distinct firearms across all core ranges', () => {
+  assert.equal(STARTER_LOADOUT_WEAPON_IDS.length, 12);
+  assert.equal(new Set(STARTER_LOADOUT_WEAPON_IDS).size, 12);
+  for (const id of STARTER_LOADOUT_WEAPON_IDS) {
+    const weapon = findWeapon(id);
+    assert.ok(weapon, id);
+    assert.ok(weapon.magazineSize > 0, id);
+  }
+  const classes = new Set(STARTER_LOADOUT_WEAPON_IDS.map((id) => findWeapon(id)!.weaponClass));
+  assert.ok(classes.has('pistol'));
+  assert.ok(classes.has('rifle'));
+  assert.ok(classes.has('sniper'));
+  assert.ok(classes.has('shotgun'));
+  assert.ok(classes.has('support'));
+  assert.ok(classes.has('closeRange'));
 });
