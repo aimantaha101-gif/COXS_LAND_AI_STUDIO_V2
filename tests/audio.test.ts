@@ -86,14 +86,17 @@ test('LOCAL_AUDIO_ASSETS maps all 37 expected WAVs with relative ./audio/ paths 
     assert.ok(asset.localPath.startsWith('./audio/'), `expected relative ./audio/ path, got ${asset.localPath}`);
     assert.ok(!/^https?:\/\//i.test(asset.localPath), `external URL not allowed: ${asset.localPath}`);
     assert.ok(asset.filename.endsWith('.wav'));
-    assert.equal(asset.status, 'awaiting_file');
+    assert.ok(asset.status === 'awaiting_file' || asset.status === 'present');
     const reg = getAudioRegistryEntry(asset.eventKey);
     assert.ok(reg, `missing registry entry for ${asset.eventKey}`);
     assert.equal(asset.loop, reg.loop, `loop mismatch on ${asset.filename} -> ${asset.eventKey}`);
   }
   assert.ok(getEssentialAudioAssets().length > 0);
-  assert.equal(toAssetManifestEntries().length, 0);
+  assert.equal(LOCAL_AUDIO_ASSETS.filter((asset) => asset.status === 'present').length, 2);
+  assert.equal(toAssetManifestEntries().length, 4);
   assert.equal(getPresentAudioUrl('walking_normal_01'), undefined);
+  assert.equal(getPresentAudioUrl('pistol_gunfire_01'), './audio/combat/pistol_gunfire_01.wav');
+  assert.equal(getPresentAudioUrl('weapon_reload_01'), './audio/combat/weapon_reload_01.wav');
 });
 
 test('MISSING_AUDIO_FILES tracks all 9 missing recordings with no substitution allowed', () => {
