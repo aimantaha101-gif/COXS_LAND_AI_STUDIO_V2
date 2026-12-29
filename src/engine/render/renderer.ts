@@ -142,6 +142,8 @@ export function createRenderer(
   let simTime = 0;
   let activeWeaponId = 'wpn-r1';
   let pistolReloadTimer = 0;
+  let pistolReloadDuration = 1.45;
+  let pistolReloadProgress = 0;
   let appliedShadowSize = 0;
 
   // Live customizable third-person camera state initialized to current defaults.
@@ -215,8 +217,12 @@ export function createRenderer(
 
   return {
     setQuality,
-    playWeaponReload(): void {
-      if (activeWeaponId.startsWith('wpn-p')) pistolReloadTimer = 1.45;
+    playWeaponReload(durationSec = 1.45): void {
+      if (activeWeaponId.startsWith('wpn-p')) {
+        pistolReloadDuration = Math.max(0.6, Math.min(2.4, durationSec));
+        pistolReloadTimer = pistolReloadDuration;
+        pistolReloadProgress = 0;
+      }
     },
     setCameraSettings(next: CameraSettings): void {
       camSettings = { ...next };
@@ -294,8 +300,11 @@ export function createRenderer(
 
       activeWeaponId = weaponId ?? activeWeaponId;
       playerRig.setWeapon(activeWeaponId);
-      pistolReloadTimer = Math.max(0, pistolReloadTimer - dt);
-      playerRig.updateWeaponAnimation(dt, playerMuzzleFlash, pistolReloadTimer > 0 ? 1 - pistolReloadTimer / 1.45 : 0);
+      if (pistolReloadTimer > 0) {
+        pistolReloadTimer = Math.max(0, pistolReloadTimer - dt);
+        pistolReloadProgress = Math.min(1, 1 - pistolReloadTimer / pistolReloadDuration);
+      }
+      playerRig.updateWeaponAnimation(dt, playerMuzzleFlash, pistolReloadProgress);
       playerRig.group.position.set(x, y, z);
       playerRig.group.rotation.y = player.yaw;
       const speedNorm =
