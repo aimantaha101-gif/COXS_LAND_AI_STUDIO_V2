@@ -166,6 +166,7 @@ export function createHumanoidRig(opts: {
   part(sniper,new THREE.CylinderGeometry(.025,.025,.24,12),metalMat,0,.13,-.36).rotation.x=Math.PI/2;
   part(sniper,new THREE.CylinderGeometry(.018,.018,.1,10),metalMat,0,.13,-.36).rotation.x=Math.PI/2;
   const sniperFlash=muzzleFlash.clone(); sniperFlash.position.set(0,.018,-1.16); sniper.add(sniperFlash);
+  const weaponMuzzleFlashes = [muzzleFlash, smgFlash, sksFlash, sniperFlash];
 
   let pistolRecoil = 0;
 
@@ -194,7 +195,7 @@ export function createHumanoidRig(opts: {
       }
     },
     setMuzzleFlash(visible: boolean): void {
-      muzzleFlash.visible = visible;
+      for (const flash of weaponMuzzleFlashes) flash.visible = visible;
       pistol.setMuzzleFlash(visible);
     },
     setWeapon(weaponId: string | undefined): void {
