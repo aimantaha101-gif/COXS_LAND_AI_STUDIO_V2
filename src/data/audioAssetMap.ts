@@ -38,6 +38,7 @@ const a = (
   action: string,
   loop: boolean,
   essential = false,
+  status: LocalAudioAsset['status'] = 'awaiting_file',
 ): LocalAudioAsset => ({
   id,
   filename,
@@ -48,8 +49,7 @@ const a = (
   action,
   loop,
   essential,
-  // Flip to 'present' ONLY after the verified WAV file is physically placed in public/audio/.
-  status: 'awaiting_file',
+  status,
 });
 
 /** Exact 37-file inventory matching docs/AUDIO_ASSET_MANIFEST.md & Audio Direction List. */
@@ -85,9 +85,9 @@ export const LOCAL_AUDIO_ASSETS: readonly LocalAudioAsset[] = [
   // Combat (7 files)
   a('rifle_single_shot_01', 'rifle_single_shot_01.wav', 'Part_1.zip', 'combat', 'combat.rifleFire', 'rifle single shot', false, true),
   a('rifle_burst_fire_01', 'rifle_burst_fire_01.wav', 'Part_1.zip', 'combat', 'combat.rifleBurst', 'rifle burst fire', false),
-  a('pistol_gunfire_01', 'pistol_gunfire_01.wav', 'Part_4.zip', 'combat', 'combat.pistolFire', 'pistol gunfire', false, true),
+  a('pistol_gunfire_01', 'pistol_gunfire_01.wav', 'Part_4.zip', 'combat', 'combat.pistolFire', 'pistol gunfire', false, true, 'present'),
   a('shotgun_gunfire_01', 'shotgun_gunfire_01.wav', 'Part_3.zip', 'combat', 'combat.shotgunFire', 'shotgun gunfire', false, true),
-  a('weapon_reload_01', 'weapon_reload_01.wav', 'Part_4.zip', 'combat', 'combat.reload', 'weapon reload', false, true),
+  a('weapon_reload_01', 'weapon_reload_01.wav', 'Part_4.zip', 'combat', 'combat.reload', 'weapon reload', false, true, 'present'),
   a('weapon_empty_click_01', 'weapon_empty_click_01.wav', 'Part_3.zip', 'combat', 'combat.emptyClick', 'weapon empty click, no ammo', false, true),
   a('knife_swing_01', 'knife_swing_01.wav', 'Part_2.zip', 'combat', 'combat.knifeSwing', 'knife swing through air, no hit', false),
 
