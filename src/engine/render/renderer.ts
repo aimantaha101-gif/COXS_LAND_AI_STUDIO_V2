@@ -253,7 +253,7 @@ export function createRenderer(
       stones?: readonly ThrownStone[],
       playerHitIntensity = 0,
       playerDead = false,
-      weaponId = activeWeaponId,
+      weaponId: string | undefined = activeWeaponId,
     ): void {
       if (lost) return;
       const dt = Math.min(Math.max(dtSeconds, 0), 0.1);
@@ -292,8 +292,8 @@ export function createRenderer(
       islandScene.update(simTime, lighting, player.position, guards, fruits, stones);
       combatVfx.update(dt);
 
-      activeWeaponId = weaponId;
-      playerRig.setWeapon(weaponId);
+      activeWeaponId = weaponId ?? activeWeaponId;
+      playerRig.setWeapon(activeWeaponId);
       pistolReloadTimer = Math.max(0, pistolReloadTimer - dt);
       playerRig.updateWeaponAnimation(dt, playerMuzzleFlash, pistolReloadTimer > 0 ? 1 - pistolReloadTimer / 1.45 : 0);
       playerRig.group.position.set(x, y, z);
