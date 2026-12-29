@@ -1,0 +1,15 @@
+{
+  "applets": [{
+    "lastAccessTime": "2026-12-28T12:24:41.564413Z",
+    "firstAccessTime": "2026-12-28T12:17:36.444722Z",
+    "source": {
+      "sourceType": "SPANNER",
+      "spanner": {
+        "id": "0d3c27c0-1f67-4c7e-9cba-a1f03c0d224d"
+      }
+    },
+    "name": "COXS_LAND",
+    "description": "Imported from GitHub: aimantaha101-gif/COXS_LAND",
+    "runtimeType": 1
+  }]
+}

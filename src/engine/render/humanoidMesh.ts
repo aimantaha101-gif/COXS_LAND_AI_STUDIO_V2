@@ -1,0 +1,167 @@
+// Composite procedural tactical humanoid mesh (zero bare capsules) shared by
+// the Player character and Army Camp armed guards.
+// Only src/engine/render imports Three.js.
+import * as THREE from 'three';
+
+export type HumanoidRig = {
+  group: THREE.Group;
+  bodyMat: THREE.MeshStandardMaterial;
+  visorMat: THREE.MeshStandardMaterial;
+  muzzleFlash: THREE.Mesh;
+  leftLeg: THREE.Group;
+  rightLeg: THREE.Group;
+  leftArm: THREE.Group;
+  rightArm: THREE.Group;
+  setStride: (timeSec: number, speedNorm: number, aimRaised?: boolean) => void;
+  setMuzzleFlash: (visible: boolean) => void;
+  setHitReaction: (intensity: number) => void;
+  setDeathPose: (dead: boolean) => void;
+  dispose: () => void;
+};
+
+export function createHumanoidRig(opts: {
+  suitHex: number;
+  vestHex: number;
+  skinHex: number;
+  helmetHex: number;
+  visorHex: number;
+  withRifle: boolean;
+  withBackpack: boolean;
+}): HumanoidRig {
+  const disposables: Array<{ dispose: () => void }> = [];
+  const track = <T extends { dispose: () => void }>(item: T): T => {
+    disposables.push(item);
+    return item;
+  };
+
+  const group = new THREE.Group();
+
+  const bodyMat = track(new THREE.MeshStandardMaterial({ color: opts.suitHex, roughness: 0.78, metalness: 0.05 }));
+  const vestMat = track(new THREE.MeshStandardMaterial({ color: opts.vestHex, roughness: 0.68, metalness: 0.14 }));
+  const skinMat = track(new THREE.MeshStandardMaterial({ color: opts.skinHex, roughness: 0.72, metalness: 0.02 }));
+  const bootMat = track(new THREE.MeshStandardMaterial({ color: 0x242629, roughness: 0.82, metalness: 0.08 }));
+  const helmetMat = track(new THREE.MeshStandardMaterial({ color: opts.helmetHex, roughness: 0.56, metalness: 0.18 }));
+  const visorMat = track(new THREE.MeshStandardMaterial({ color: opts.visorHex, roughness: 0.18, metalness: 0.65 }));
+  const metalMat = track(new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.36, metalness: 0.72 }));
+
+  const addMesh = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(track(geo), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    parent.add(m);
+    return m;
+  };
+
+  // Pelvis / belt
+  addMesh(group, new THREE.BoxGeometry(0.42, 0.18, 0.24), vestMat, 0, 0.86, 0);
+
+  // Legs (articulated at hips)
+  const makeLeg = (xSign: number): THREE.Group => {
+    const hip = new THREE.Group();
+    hip.position.set(xSign * 0.12, 0.84, 0);
+    addMesh(hip, new THREE.CylinderGeometry(0.085, 0.075, 0.38, 8), bodyMat, 0, -0.2, 0);
+    addMesh(hip, new THREE.CylinderGeometry(0.074, 0.062, 0.36, 8), bodyMat, 0, -0.54, 0);
+    addMesh(hip, new THREE.BoxGeometry(0.14, 0.11, 0.24), bootMat, 0, -0.78, -0.04);
+    group.add(hip);
+    return hip;
+  };
+  const leftLeg = makeLeg(-1);
+  const rightLeg = makeLeg(1);
+
+  // Torso + tactical plate carrier vest + collar
+  addMesh(group, new THREE.BoxGeometry(0.44, 0.5, 0.25), bodyMat, 0, 1.18, 0);
+  addMesh(group, new THREE.BoxGeometry(0.46, 0.38, 0.29), vestMat, 0, 1.18, 0);
+  // Chest pouches
+  addMesh(group, new THREE.BoxGeometry(0.1, 0.11, 0.05), bootMat, -0.11, 1.1, -0.16);
+  addMesh(group, new THREE.BoxGeometry(0.1, 0.11, 0.05), bootMat, 0.11, 1.1, -0.16);
+
+  if (opts.withBackpack) {
+    addMesh(group, new THREE.BoxGeometry(0.32, 0.38, 0.16), vestMat, 0, 1.2, 0.19);
+    addMesh(group, new THREE.CylinderGeometry(0.06, 0.06, 0.28, 7), bootMat, 0, 1.0, 0.26).rotation.z = Math.PI * 0.5;
+  }
+
+  // Neck, head, tactical helmet & visor
+  addMesh(group, new THREE.CylinderGeometry(0.065, 0.075, 0.1, 8), skinMat, 0, 1.46, 0);
+  addMesh(group, new THREE.SphereGeometry(0.135, 10, 8), skinMat, 0, 1.6, 0);
+  addMesh(group, new THREE.SphereGeometry(0.155, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), helmetMat, 0, 1.62, 0.01);
+  addMesh(group, new THREE.BoxGeometry(0.22, 0.068, 0.09), visorMat, 0, 1.6, -0.115);
+
+  // Arms (articulated at shoulders)
+  const makeArm = (xSign: number): THREE.Group => {
+    const sh = new THREE.Group();
+    sh.position.set(xSign * 0.28, 1.38, 0);
+    addMesh(sh, new THREE.SphereGeometry(0.075, 8, 6), vestMat, 0, 0, 0);
+    addMesh(sh, new THREE.CylinderGeometry(0.062, 0.054, 0.28, 8), bodyMat, 0, -0.16, 0);
+    addMesh(sh, new THREE.CylinderGeometry(0.052, 0.044, 0.26, 8), skinMat, 0, -0.4, -0.02);
+    group.add(sh);
+    return sh;
+  };
+  const leftArm = makeArm(-1);
+  const rightArm = makeArm(1);
+
+  // Composite assault rifle attached to right arm
+  const muzzleFlash = new THREE.Mesh(
+    track(new THREE.OctahedronGeometry(0.11, 0)),
+    track(new THREE.MeshBasicMaterial({ color: 0xffd166 })),
+  );
+  muzzleFlash.visible = false;
+
+  if (opts.withRifle) {
+    const gun = new THREE.Group();
+    gun.position.set(0.02, -0.44, -0.18);
+    addMesh(gun, new THREE.BoxGeometry(0.065, 0.09, 0.42), metalMat, 0, 0, -0.06);
+    addMesh(gun, new THREE.CylinderGeometry(0.018, 0.018, 0.46, 6), metalMat, 0, 0.01, -0.4).rotation.x = Math.PI * 0.5;
+    addMesh(gun, new THREE.BoxGeometry(0.045, 0.14, 0.07), bootMat, 0, -0.09, -0.12);
+    addMesh(gun, new THREE.BoxGeometry(0.055, 0.08, 0.22), bootMat, 0, -0.01, 0.22);
+    muzzleFlash.position.set(0, 0.01, -0.68);
+    gun.add(muzzleFlash);
+    rightArm.add(gun);
+  }
+
+  return {
+    group,
+    bodyMat,
+    visorMat,
+    muzzleFlash,
+    leftLeg,
+    rightLeg,
+    leftArm,
+    rightArm,
+    setStride(timeSec: number, speedNorm: number, aimRaised = false): void {
+      const amp = Math.min(1, speedNorm) * 0.52;
+      const swing = Math.sin(timeSec * (speedNorm > 0.65 ? 11.5 : 7.5)) * amp;
+      leftLeg.rotation.x = swing;
+      rightLeg.rotation.x = -swing;
+      if (aimRaised) {
+        rightArm.rotation.x = 1.25;
+        leftArm.rotation.x = 0.95;
+        leftArm.rotation.z = -0.35;
+      } else {
+        leftArm.rotation.x = -swing * 0.65;
+        leftArm.rotation.z = 0;
+        rightArm.rotation.x = opts.withRifle ? 0.55 + swing * 0.18 : swing * 0.65;
+      }
+    },
+    setMuzzleFlash(visible: boolean): void {
+      muzzleFlash.visible = visible;
+    },
+    setHitReaction(intensity: number): void {
+      const k = Math.max(0, Math.min(1, intensity));
+      group.rotation.x = -0.22 * k;
+      group.rotation.z = 0.08 * k;
+    },
+    setDeathPose(dead: boolean): void {
+      if (dead) {
+        group.rotation.x = Math.PI * 0.48;
+        group.position.y += 0.14;
+        muzzleFlash.visible = false;
+      } else {
+        group.rotation.x = 0;
+        group.rotation.z = 0;
+      }
+    },
+    dispose(): void {
+      for (const d of disposables) d.dispose();
+    },
+  };
+}

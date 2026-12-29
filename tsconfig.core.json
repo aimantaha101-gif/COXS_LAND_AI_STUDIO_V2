@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": [] },
+  "include": [
+    "src/core",
+    "src/data",
+    "src/systems",
+    "src/engine/assetStore.ts",
+    "src/engine/audio.ts",
+    "src/engine/idbStore.ts",
+    "src/engine/perf.ts"
+  ]
+}

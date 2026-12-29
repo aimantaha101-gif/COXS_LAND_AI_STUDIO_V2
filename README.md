@@ -1,11 +1,7 @@
-<div align="center">
+# COX'S LAND
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Tropical island survival game for Android, inspired by Cox's Bazar.
 
-  <h1>Built with AI Studio</h2>
-
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+- New here: `START_HERE.md`
+- State of work: `PROJECT_STATUS.md`
+- Package 01 and its files: `docs/packages/01-foundation.md`
