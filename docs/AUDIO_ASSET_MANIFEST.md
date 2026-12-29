@@ -5,7 +5,7 @@
 - Do **not** substitute another sound for a different action or for any missing sound.
 - **`Loop: Yes`** = continuous loop while the action/ambience is active.
 - **`Loop: No`** = play once (one-shot).
-- **Binary file status**: **0 / 37 `.wav` files are currently on disk** in `public/audio/`. All entries remain honestly marked `awaiting file` / `missing` until the archives or files are accessible for download/extraction and `ffprobe` validation.
+- **Binary file status**: **2 / 37 `.wav` files are present** in `public/audio/`: original COXS LAND-generated pistol-fire and pistol-reload cues. The other 35 entries remain `awaiting file` / `missing`; the two generated cues have not been validated on a physical Android device.
 
 ---
 
@@ -48,9 +48,9 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 25 | `rifle_single_shot_01.wav` | `Part_1.zip` | `public/audio/combat/rifle_single_shot_01.wav` | `combat.rifleFire` | **No** | Rifle single shot | awaiting file |
 | 26 | `rifle_burst_fire_01.wav` | `Part_1.zip` | `public/audio/combat/rifle_burst_fire_01.wav` | `combat.rifleBurst` | **No** | Rifle burst fire | awaiting file |
-| 27 | `pistol_gunfire_01.wav` | `Part_4.zip` | `public/audio/combat/pistol_gunfire_01.wav` | `combat.pistolFire` | **No** | Pistol gunfire | awaiting file |
+| 27 | `pistol_gunfire_01.wav` | `COXS LAND generated` | `public/audio/combat/pistol_gunfire_01.wav` | `combat.pistolFire` | **No** | Original synthesized pistol gunfire cue | present |
 | 28 | `shotgun_gunfire_01.wav` | `Part_3.zip` | `public/audio/combat/shotgun_gunfire_01.wav` | `combat.shotgunFire` | **No** | Shotgun gunfire | awaiting file |
-| 29 | `weapon_reload_01.wav` | `Part_4.zip` | `public/audio/combat/weapon_reload_01.wav` | `combat.reload` | **No** | Weapon reload | awaiting file |
+| 29 | `weapon_reload_01.wav` | `COXS LAND generated` | `public/audio/combat/weapon_reload_01.wav` | `combat.reload` | **No** | Original synthesized magazine/slide reload cue | present |
 | 30 | `weapon_empty_click_01.wav` | `Part_3.zip` | `public/audio/combat/weapon_empty_click_01.wav` | `combat.emptyClick` | **No** | Weapon empty click (no ammo) | awaiting file |
 | 31 | `knife_swing_01.wav` | `Part_2.zip` | `public/audio/combat/knife_swing_01.wav` | `combat.knifeSwing` | **No** | Knife swing through air (no hit) | awaiting file |
 
