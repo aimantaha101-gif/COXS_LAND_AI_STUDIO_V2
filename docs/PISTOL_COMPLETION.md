@@ -13,9 +13,9 @@ Candidate external asset reviewed: Compact pistol (FPS Guns and Shooting Range),
 Source: https://3dassets.dev/assets/fps-weapon-set-and-firing-range-compact-pistol-1ac660a7
 
 ## Audio status
-The repository audio manifest marks pistol_gunfire_01.wav and weapon_reload_01.wav as awaiting files. No verified recorded WAV files currently exist in public/audio/combat. Runtime Web Audio fallback cues are synthesized and are not recorded WAV assets.
+Two original synthesized WAV effects are included in public/audio/combat: pistol_gunfire_01.wav (pistol shot) and weapon_reload_01.wav (magazine/slide handling). They are registered as present and loaded by the existing audio asset map. These are original generated game cues, not field recordings. Runtime Web Audio fallback remains available if loading fails.
 
 ## Remaining integration
 - The procedural pistol model needs final in-game preview and device visual validation.
 - Attachment definitions exist; player-facing equip UI and persistence are not yet implemented.
-- No recorded pistol WAV or imported CC0 GLB binary is included.
+- No imported CC0 GLB binary is included; the included WAVs are synthesized game effects rather than recorded firearm audio.
