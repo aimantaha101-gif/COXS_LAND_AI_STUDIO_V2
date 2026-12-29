@@ -388,9 +388,26 @@ export class AudioManager implements AudioApi {
     // Only play subtle synthesized UI/interaction/monsoon fallback cues when explicitly requested.
     if (!options?.allowSynthFallback) return;
     if (key.startsWith('footstep.')) this.playCategory('sfxFootstep', options.surfaceFallback, dist);
-    else if (key === 'combat.rifleFire' || key === 'combat.rifleBurst' || key === 'combat.pistolFire' || key === 'combat.shotgunFire') {
+    else if (key === 'combat.pistolFire' || key === 'combat.reload') {
+      const ctx = this.context;
+      const out = this.gains.get('sfx');
+      if (ctx && out && ctx.state === 'running' && this.canPlay(key, entry.cooldownMs)) {
+        const now = ctx.currentTime;
+        const att = entry.maxDistance > 0 ? Math.max(0.08, 1 - dist / entry.maxDistance) : 1;
+        if (key === 'combat.pistolFire') {
+          // Original compact handgun cue: sharp broadband crack, short low body and bright mechanical tail.
+          this.triggerNoiseBurst(ctx, out, now, 'bandpass', 1850, 1.15, 0.075, 0.23 * att);
+          this.triggerTone(ctx, out, now, 'triangle', 178, 54, 0.085, 0.19 * att);
+          this.triggerNoiseBurst(ctx, out, now + 0.012, 'highpass', 4300, 0.75, 0.026, 0.075 * att);
+        } else {
+          // Original metallic magazine/slide handling cue; recorded WAV remains preferred when supplied.
+          this.triggerNoiseBurst(ctx, out, now, 'bandpass', 1380, 0.85, 0.065, 0.105 * att);
+          this.triggerTone(ctx, out, now + 0.035, 'triangle', 620, 260, 0.075, 0.085 * att);
+        }
+      }
+    } else if (key === 'combat.rifleFire' || key === 'combat.rifleBurst' || key === 'combat.shotgunFire') {
       this.playCategory('sfxWeapon', undefined, dist);
-    } else if (key === 'interact.loot' || key === 'combat.reload' || key === 'combat.emptyClick') {
+    } else if (key === 'interact.loot' || key === 'combat.emptyClick') {
       this.playCategory('sfxInteractLoot', undefined, dist);
     } else if (key === 'env.thunder') {
       const ctx = this.context;
