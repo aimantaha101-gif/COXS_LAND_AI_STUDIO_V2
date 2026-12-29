@@ -60,3 +60,14 @@ test('player rig switches between rifle and all four pistol variants', () => {
   assert.equal(rig.rightArm.children.some((child) => child.name === 'coxs-pistol-wpn-p3' && child.visible), false);
   rig.dispose();
 });
+
+test('supported pistol attachments create their own visual components', () => {
+  const model = createPistolModel('wpn-p1', [
+    'pistol-red-dot', 'pistol-threaded-suppressor', 'pistol-extended-mag', 'pistol-rubber-grip',
+  ]);
+  assert.ok(model.group.getObjectByName('attachment-pistol-red-dot'));
+  assert.ok(model.group.getObjectByName('attachment-pistol-threaded-suppressor'));
+  assert.ok(model.group.getObjectByName('attachment-pistol-extended-mag'));
+  assert.ok(model.group.getObjectByName('attachment-pistol-rubber-grip'));
+  model.dispose();
+});
