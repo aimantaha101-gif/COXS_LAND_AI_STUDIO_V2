@@ -1437,18 +1437,41 @@ export class IslandWorld implements GameSystem, WorldQuery, ChunkProvider {
       obstacles.push({ x: bx, z: bz, radius: 2.1 * prop.scale });
     }
 
-    // 7. Rocks & hillside boulders (never inside river channel or building pads).
-    for (let i = 0; i < 1650 && rocks.length < 128; i++) {
-      const x = (rand() * 2 - 1) * span;
-      const z = (rand() * 2 - 1) * span;
-      if (!clearOfZones(x, z)) continue;
+    // 7. Dense mountain scree & cliff-side boulders.
+    // Three deterministic mountain fields concentrate stone on exposed Sitakunda,
+    // Khagrachhari and the connecting north-west ridge instead of scattering it uniformly.
+    const mountainRockZones: ReadonlyArray<{ x: number; z: number; rx: number; rz: number }> = [
+      { x: CORE_COORDS.sitakundaMountain.x, z: CORE_COORDS.sitakundaMountain.z, rx: 142, rz: 112 },
+      { x: KHAGRACHHARI_POI.x, z: KHAGRACHHARI_POI.z, rx: 176, rz: 118 },
+      { x: -112, z: -214, rx: 112, rz: 82 },
+    ];
+    for (let i = 0; i < 8400 && rocks.length < 420; i++) {
+      const zone = mountainRockZones[i % mountainRockZones.length];
+      const angle = rand() * Math.PI * 2;
+      const radial = Math.sqrt(rand());
+      const x = zone.x + Math.cos(angle) * zone.rx * radial;
+      const z = zone.z + Math.sin(angle) * zone.rz * radial;
+      if (!clearOfZones(x, z) || inWaterfallSightline(x, z)) continue;
+
       const h = this.terrainHeightAt(x, z);
       const slope = this.slopeAt(x, z);
-      if (!(h >= 8.5 || slope > 0.34)) continue;
-      if (!hasSpacing(x, z, 5.8)) continue;
-      const prop = makeProp(x, h - 0.28, z, rand, 0.85, 2.35, 0.1);
+      // Keep stones on real exposed ground and sloping rock bands; leave summit pads and valley floors clear.
+      if (h < 5.5 || h > 56 || slope < 0.13 || slope > 0.96) continue;
+      const exposure = clamp((slope - 0.13) / 0.52, 0, 1);
+      if (rand() > 0.48 + exposure * 0.42) continue;
+
+      // A natural size hierarchy: scattered gravel-sized rocks, medium broken slabs,
+      // and occasional heavy boulders embedded into the mountain flank.
+      const sizeRoll = rand();
+      const minScale = sizeRoll > 0.88 ? 1.72 : sizeRoll > 0.48 ? 1.02 : 0.56;
+      const maxScale = sizeRoll > 0.88 ? 2.38 : sizeRoll > 0.48 ? 1.68 : 0.98;
+      const scaleHint = (minScale + maxScale) * 0.5;
+      const spacing = scaleHint > 1.7 ? 4.5 : scaleHint > 1.1 ? 3.55 : 2.75;
+      if (!hasSpacing(x, z, spacing)) continue;
+
+      const prop = makeProp(x, h - (scaleHint > 1.7 ? 0.46 : 0.24), z, rand, minScale, maxScale, 0.22);
       rocks.push(prop);
-      obstacles.push({ x, z, radius: 1.05 * prop.scale });
+      obstacles.push({ x, z, radius: 0.78 * prop.scale });
     }
 
     // 7b. Coastal beach rocks & intertidal shoreline boulders (half-buried in sand and water edge).
