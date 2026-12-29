@@ -166,7 +166,26 @@ export function createHumanoidRig(opts: {
   part(sniper,new THREE.CylinderGeometry(.025,.025,.24,12),metalMat,0,.13,-.36).rotation.x=Math.PI/2;
   part(sniper,new THREE.CylinderGeometry(.018,.018,.1,10),metalMat,0,.13,-.36).rotation.x=Math.PI/2;
   const sniperFlash=muzzleFlash.clone(); sniperFlash.position.set(0,.018,-1.16); sniper.add(sniperFlash);
-  const weaponMuzzleFlashes = [muzzleFlash, smgFlash, sksFlash, sniperFlash];
+  // Pump-action shotgun family: broad receiver, tubular magazine and short stock.
+  const shotgun=makeVariant('shotgun-family',['wpn-sg1','wpn-sg2','wpn-sg3']);
+  part(shotgun,new THREE.BoxGeometry(.09,.12,.31),metalMat,0,0,-.12);
+  part(shotgun,new THREE.CylinderGeometry(.018,.018,.42,10),metalMat,0,-.055,-.43).rotation.x=Math.PI/2;
+  part(shotgun,new THREE.BoxGeometry(.065,.09,.24),bootMat,0,.005,.18);
+  part(shotgun,new THREE.BoxGeometry(.06,.15,.08),bootMat,0,-.12,-.17,.12);
+  part(shotgun,new THREE.CylinderGeometry(.012,.012,.3,8),metalMat,0,-.09,-.43).rotation.x=Math.PI/2;
+  const shotgunFlash=muzzleFlash.clone(); shotgunFlash.position.set(0,.01,-.72); shotgun.add(shotgunFlash);
+
+  // Support LMG family: long receiver, heavy barrel, bipod and box magazine.
+  const lmg=makeVariant('support-lmg-family',['wpn-sp2','wpn-sp3']);
+  part(lmg,new THREE.BoxGeometry(.09,.13,.4),metalMat,0,0,-.12);
+  part(lmg,new THREE.CylinderGeometry(.018,.018,.62,10),metalMat,0,.015,-.61).rotation.x=Math.PI/2;
+  part(lmg,new THREE.BoxGeometry(.07,.1,.25),bootMat,0,.01,.2);
+  part(lmg,new THREE.BoxGeometry(.085,.19,.12),metalMat,0,-.15,-.22);
+  part(lmg,new THREE.BoxGeometry(.012,.19,.025),metalMat,-.025,-.15,-.52,.12);
+  part(lmg,new THREE.BoxGeometry(.012,.19,.025),metalMat,.025,-.15,-.52,-.12);
+  const lmgFlash=muzzleFlash.clone(); lmgFlash.position.set(0,.015,-.96); lmg.add(lmgFlash);
+
+  const weaponMuzzleFlashes = [muzzleFlash, smgFlash, sksFlash, sniperFlash, shotgunFlash, lmgFlash];
 
   let pistolRecoil = 0;
 
@@ -203,9 +222,9 @@ export function createHumanoidRig(opts: {
       const selected = pistolModels.find((model) => model.group.name === 'coxs-pistol-' + (weaponId ?? 'wpn-p1')) ?? pistolModels[0];
       pistol = selected;
       for (const model of pistolModels) model.group.visible = isPistol && model === selected;
-      rifleGun.visible = opts.withRifle && !isPistol;
+      const hasRifleModel = weaponVariants.some((variant) => Boolean(weaponId && variant.ids.includes(weaponId)));
+      rifleGun.visible = opts.withRifle && !isPistol && hasRifleModel;
       for (const variant of weaponVariants) variant.group.visible = Boolean(weaponId && variant.ids.includes(weaponId));
-      if (!isPistol && !weaponVariants.some((variant) => Boolean(weaponId && variant.ids.includes(weaponId)))) weaponVariants[0].group.visible = true;
     },
     updateWeaponAnimation(dtSeconds: number, firing: boolean, reloadProgress = 0): void {
       pistolRecoil = firing ? 1 : Math.max(0, pistolRecoil - Math.max(0, dtSeconds) * 8.8);
