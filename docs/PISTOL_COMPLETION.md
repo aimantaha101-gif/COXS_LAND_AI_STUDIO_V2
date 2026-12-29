@@ -5,7 +5,7 @@
 - Attachment definitions: compact optic, threaded suppressor, extended magazine and rubberized grip.
 - Pure TypeScript animation state transitions for recoil, slide cycling and magazine reload phases.
 - Procedural low-poly pistol meshes with four distinct finishes, slide, barrel, ejection-port detail, sights, trigger guard, magazine, under-barrel rail and muzzle flash.
-- Existing app fire/reload calls already dispatch combat.pistolFire and combat.reload; dedicated synthesized fallback cues are being added separately.
+- Existing app fire/reload calls already dispatch combat.pistolFire and combat.reload; dedicated synthesized handgun-fire and metallic reload fallback cues are implemented in Web Audio.
 
 ## Asset licensing
 The procedural model is original code-generated geometry. No third-party firearm mesh or trademarked real-world model is embedded.
