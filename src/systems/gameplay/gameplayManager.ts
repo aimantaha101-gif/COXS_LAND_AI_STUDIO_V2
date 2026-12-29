@@ -33,6 +33,16 @@ export type WorldEnvQuery = {
 const VALID_ALERT_STATES = new Set<ArmyAlertState>(['unaware', 'suspicious', 'alerted', 'reinforcementCall']);
 const VALID_TOOLS = new Set<ToolType>(['axe', 'sickle', 'knife', 'fireStarter', 'shovel']);
 
+/** Twelve firearm loadout used for the first weapon-complete playable build. */
+export const STARTER_LOADOUT_WEAPON_IDS = [
+  'wpn-p1', 'wpn-p2',
+  'wpn-ump1', 'wpn-c4',
+  'wpn-r1', 'wpn-r2',
+  'wpn-sg1', 'wpn-sg2',
+  'wpn-sks1', 'wpn-s1',
+  'wpn-s2', 'wpn-sp2',
+] as const;
+
 export class GameplayManager implements GameSystem, SaveSection {
   readonly id = 'gameplay.core';
   readonly version = 1;
@@ -74,9 +84,12 @@ export class GameplayManager implements GameSystem, SaveSection {
     this.getTeamStandings = getTeamStandings;
     this.getPlayerInfo = getPlayerInfo;
 
-    // Starter loadout: common pistol + utility knife-class hatchet.
-    this.loadout.push(createWeaponState(WEAPON_CATALOG[0])); // Harbor Sidearm
-    this.loadout.push(createWeaponState(WEAPON_CATALOG[4])); // Driftwood Carbine
+    // First playable arsenal: 12 firearms across pistol, SMG, AR, shotgun,
+    // marksman, sniper and LMG classes. All are immediately selectable for testing.
+    for (const weaponId of STARTER_LOADOUT_WEAPON_IDS) {
+      const weapon = findWeapon(weaponId);
+      if (weapon) this.loadout.push(createWeaponState(weapon));
+    }
     this.tools.hyenas.push(
       { id: 'hyena-1', x: 60, z: -25, state: 'hidden', targetRemainsId: null },
       { id: 'hyena-2', x: -55, z: -40, state: 'hidden', targetRemainsId: null },
