@@ -10,7 +10,7 @@ export type AudioAssetStatus = 'awaiting_file' | 'present' | 'missing';
 export type LocalAudioAsset = {
   readonly id: string;
   readonly filename: string;
-  readonly archive: 'Part_1.zip' | 'Part_2.zip' | 'Part_3.zip' | 'Part_4.zip';
+  readonly archive: 'Part_1.zip' | 'Part_2.zip' | 'Part_3.zip' | 'Part_4.zip' | 'COXS_LAND_generated';
   readonly folder: AudioFolder;
   readonly localPath: string;
   readonly eventKey: AudioEventKey;
@@ -85,9 +85,9 @@ export const LOCAL_AUDIO_ASSETS: readonly LocalAudioAsset[] = [
   // Combat (7 files)
   a('rifle_single_shot_01', 'rifle_single_shot_01.wav', 'Part_1.zip', 'combat', 'combat.rifleFire', 'rifle single shot', false, true),
   a('rifle_burst_fire_01', 'rifle_burst_fire_01.wav', 'Part_1.zip', 'combat', 'combat.rifleBurst', 'rifle burst fire', false),
-  a('pistol_gunfire_01', 'pistol_gunfire_01.wav', 'Part_4.zip', 'combat', 'combat.pistolFire', 'pistol gunfire', false, true, 'present'),
+  a('pistol_gunfire_01', 'pistol_gunfire_01.wav', 'COXS_LAND_generated', 'combat', 'combat.pistolFire', 'pistol gunfire', false, true, 'present'),
   a('shotgun_gunfire_01', 'shotgun_gunfire_01.wav', 'Part_3.zip', 'combat', 'combat.shotgunFire', 'shotgun gunfire', false, true),
-  a('weapon_reload_01', 'weapon_reload_01.wav', 'Part_4.zip', 'combat', 'combat.reload', 'weapon reload', false, true, 'present'),
+  a('weapon_reload_01', 'weapon_reload_01.wav', 'COXS_LAND_generated', 'combat', 'combat.reload', 'weapon reload', false, true, 'present'),
   a('weapon_empty_click_01', 'weapon_empty_click_01.wav', 'Part_3.zip', 'combat', 'combat.emptyClick', 'weapon empty click, no ammo', false, true),
   a('knife_swing_01', 'knife_swing_01.wav', 'Part_2.zip', 'combat', 'combat.knifeSwing', 'knife swing through air, no hit', false),
 
