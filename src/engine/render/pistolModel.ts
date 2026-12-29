@@ -1,7 +1,7 @@
 // Mobile-conscious procedural sidearm meshes. Original stylized game geometry;
 // no downloaded firearm mesh or trademarked real-world model is embedded.
 import * as THREE from 'three';
-import { getPistolProfile } from '../../systems/gameplay/pistolSystem.ts';
+import { getPistolProfile, PISTOL_ATTACHMENTS } from '../../systems/gameplay/pistolSystem.ts';
 
 export type PistolModelHandle = {
   group: THREE.Group; muzzleFlash: THREE.Mesh;
@@ -11,7 +11,7 @@ export type PistolModelHandle = {
   dispose: () => void;
 };
 
-export function createPistolModel(weaponId = 'wpn-p1'): PistolModelHandle {
+export function createPistolModel(weaponId = 'wpn-p1', attachmentIds: readonly string[] = []): PistolModelHandle {
   const profile = getPistolProfile(weaponId) ?? getPistolProfile('wpn-p1')!;
   const group = new THREE.Group();
   group.name = 'coxs-pistol-' + weaponId;
@@ -53,6 +53,29 @@ export function createPistolModel(weaponId = 'wpn-p1'): PistolModelHandle {
   add(magazine, new THREE.BoxGeometry(0.052, 0.105, 0.066), detailMat, 0, -0.075, 0.025);
   add(magazine, new THREE.BoxGeometry(0.055, 0.012, 0.07), gripMat, 0, -0.13, 0.025);
   group.add(magazine);
+
+  const equipped = new Set(attachmentIds);
+  for (const attachment of PISTOL_ATTACHMENTS) {
+    if (!equipped.has(attachment.id) || !profile.supportedAttachments.includes(attachment.slot)) continue;
+    const accessory = new THREE.Group();
+    accessory.name = 'attachment-' + attachment.id;
+    if (attachment.slot === 'optic') {
+      add(accessory, new THREE.BoxGeometry(0.052, 0.025, 0.062), detailMat, 0, 0.105, -0.075);
+      add(accessory, new THREE.SphereGeometry(0.009, 6, 5), track(new THREE.MeshBasicMaterial({ color: 0xff4545 })), 0, 0.124, -0.075);
+    } else if (attachment.slot === 'muzzle') {
+      const can = add(accessory, new THREE.CylinderGeometry(0.027, 0.027, 0.15, 10), slideMat, 0, 0.052, -0.385);
+      can.rotation.x = Math.PI / 2;
+      add(accessory, new THREE.CylinderGeometry(0.019, 0.019, 0.008, 10), detailMat, 0, 0.052, -0.462).rotation.x = Math.PI / 2;
+    } else if (attachment.slot === 'magazine') {
+      magazine.scale.y = 1.28;
+      add(accessory, new THREE.BoxGeometry(0.058, 0.012, 0.073), gripMat, 0, -0.205, 0.025);
+    } else if (attachment.slot === 'grip') {
+      for (let band = 0; band < 3; band++) {
+        add(accessory, new THREE.BoxGeometry(0.071, 0.009, 0.096), detailMat, 0, -0.07 - band * 0.036, 0.02);
+      }
+    }
+    group.add(accessory);
+  }
 
   const flashMat = track(new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.92, depthWrite: false }));
   const muzzleFlash = new THREE.Mesh(track(new THREE.OctahedronGeometry(0.045, 0)), flashMat);
