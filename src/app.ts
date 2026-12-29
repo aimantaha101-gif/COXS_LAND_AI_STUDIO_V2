@@ -771,9 +771,13 @@ export function startApp(canvas: HTMLCanvasElement, onResetInput?: () => void) {
       pushHud(false);
     },
     reload(): void {
+      const before = gameplay.getActiveWeapon()?.state.reloadingSec ?? 0;
       gameplay.reloadActiveWeapon();
-      renderer.playWeaponReload();
-      audio.playEvent('combat.reload', { allowSynthFallback: true });
+      const active = gameplay.getActiveWeapon();
+      if (active && active.state.reloadingSec > before) {
+        renderer.playWeaponReload();
+        audio.playEvent('combat.reload', { allowSynthFallback: true });
+      }
       pushHud(false);
     },
     cycleWeapon(): void {
