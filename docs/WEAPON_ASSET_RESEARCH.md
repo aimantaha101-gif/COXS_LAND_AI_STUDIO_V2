@@ -11,7 +11,7 @@ This update prioritizes (1) a realistic imported pistol model, (2) real modular 
 
 ### Recommended primary candidate: Compact Pistol — FPS Guns and Shooting Range
 - Asset page: https://3dassets.dev/assets/fps-weapon-set-and-firing-range-compact-pistol-1ac660a7
-- Direct GLB: https://cdn.3dassets.dev/assets/19461/v1/model.glb
+- Direct GLB: https://cdn.3dassets.dev/assets/19430/v1/model.glb
 - Reported: 10,024 triangles, 4 rigid animation clips (magazine-open/close, slide-open/close), CC0 1.0.
 - Pack: https://3dassets.dev/packs/fps-weapon-set-and-firing-range
 - Pack contains 105 GLB models (16.3 MB total), common metre scale and attachment sockets; CC0 1.0.
