@@ -749,7 +749,8 @@ export function startApp(canvas: HTMLCanvasElement, onResetInput?: () => void) {
               weapon: def,
               shooterOrigin: playerEye,
               lookDirection: { x: fwdX, y: 0, z: fwdZ },
-              maxRangeCap: 72,
+              // Respect each weapon's authored range; long-range rifles must not be capped at 72m.
+              maxRangeCap: def.rangeMeters,
               targets: guards.map((g) => ({
                 id: g.id,
                 x: g.x,
