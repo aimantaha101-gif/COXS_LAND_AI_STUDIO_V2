@@ -111,26 +111,61 @@ export function createHumanoidRig(opts: {
     rightArm.add(model.group);
   }
 
-  // Composite assault rifle attached to right arm
-  const muzzleFlash = new THREE.Mesh(
-    track(new THREE.OctahedronGeometry(0.11, 0)),
-    track(new THREE.MeshBasicMaterial({ color: 0xffd166 })),
-  );
+  // Weapon family rack: compact SMG, service rifle, and long-range marksman/sniper.
+  const muzzleFlash = new THREE.Mesh(track(new THREE.OctahedronGeometry(0.11, 0)), track(new THREE.MeshBasicMaterial({ color: 0xffd166 })));
   muzzleFlash.visible = false;
-
   const rifleGun = new THREE.Group();
-  rifleGun.visible = opts.withRifle;
-  if (opts.withRifle) {
-    const gun = rifleGun;
-    gun.position.set(0.02, -0.44, -0.18);
-    addMesh(gun, new THREE.BoxGeometry(0.065, 0.09, 0.42), metalMat, 0, 0, -0.06);
-    addMesh(gun, new THREE.CylinderGeometry(0.018, 0.018, 0.46, 6), metalMat, 0, 0.01, -0.4).rotation.x = Math.PI * 0.5;
-    addMesh(gun, new THREE.BoxGeometry(0.045, 0.14, 0.07), bootMat, 0, -0.09, -0.12);
-    addMesh(gun, new THREE.BoxGeometry(0.055, 0.08, 0.22), bootMat, 0, -0.01, 0.22);
-    muzzleFlash.position.set(0, 0.01, -0.68);
-    gun.add(muzzleFlash);
-    rightArm.add(gun);
-  }
+  rifleGun.position.set(0.02, -0.44, -0.18);
+  rightArm.add(rifleGun);
+  const woodMat = track(new THREE.MeshStandardMaterial({ color: 0x765337, roughness: 0.86, metalness: 0.02 }));
+  const weaponVariants: Array<{ ids: readonly string[]; group: THREE.Group }> = [];
+  const makeVariant = (name: string, ids: readonly string[]): THREE.Group => { const g = new THREE.Group(); g.name = name; g.visible = false; rifleGun.add(g); weaponVariants.push({ ids, group: g }); return g; };
+  const part = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, rz = 0): THREE.Mesh => { const m = new THREE.Mesh(track(geo), mat); m.position.set(x,y,z); m.rotation.z=rz; m.castShadow=true; m.receiveShadow=true; parent.add(m); return m; };
+
+  // Assault rifle: receiver, ventilated handguard, barrel, stock, magazine and sights.
+  const ar=makeVariant('assault-rifle-family',['wpn-r1','wpn-r2','wpn-r3','wpn-r4']);
+  part(ar,new THREE.BoxGeometry(.075,.105,.34),metalMat,0,0,-.11);
+  part(ar,new THREE.BoxGeometry(.064,.082,.27),bootMat,0,0,-.39);
+  part(ar,new THREE.CylinderGeometry(.014,.014,.44,8),metalMat,0,.012,-.66).rotation.x=Math.PI/2;
+  part(ar,new THREE.BoxGeometry(.052,.16,.075),bootMat,0,-.12,-.13,.16);
+  part(ar,new THREE.BoxGeometry(.065,.09,.23),bootMat,0,.015,.19);
+  part(ar,new THREE.BoxGeometry(.058,.17,.09),metalMat,0,-.13,-.22,-.08);
+  part(ar,new THREE.BoxGeometry(.025,.025,.035),metalMat,0,.075,-.36);
+  for(let i=0;i<6;i++) part(ar,new THREE.BoxGeometry(.004,.018,.018),metalMat,.039,.004,-.31-i*.035);
+  ar.add(muzzleFlash); muzzleFlash.position.set(0,.01,-.9);
+
+  // UMP-style compact SMG: short barrel, straight magazine, folding stock and foregrip.
+  const smg=makeVariant('compact-smg-family',['wpn-ump1','wpn-c4','wpn-c5','wpn-c6']);
+  part(smg,new THREE.BoxGeometry(.085,.115,.29),metalMat,0,0,-.12);
+  part(smg,new THREE.BoxGeometry(.07,.075,.19),bootMat,0,0,-.34);
+  part(smg,new THREE.CylinderGeometry(.014,.014,.22,8),metalMat,0,.012,-.52).rotation.x=Math.PI/2;
+  part(smg,new THREE.BoxGeometry(.06,.19,.075),bootMat,0,-.14,-.15,-.08);
+  part(smg,new THREE.BoxGeometry(.06,.08,.19),bootMat,0,.015,.18);
+  part(smg,new THREE.BoxGeometry(.058,.2,.09),metalMat,0,-.15,-.2,-.12);
+  part(smg,new THREE.BoxGeometry(.045,.14,.06),bootMat,0,-.14,-.39);
+  const smgFlash=muzzleFlash.clone(); smgFlash.position.set(0,.01,-.65); smg.add(smgFlash);
+
+  // SKS-inspired semi-auto marksman rifle: long barrel, wood furniture, fixed stock and optic rail.
+  const sks=makeVariant('sks-marksman-family',['wpn-sks1','wpn-s1']);
+  part(sks,new THREE.BoxGeometry(.07,.09,.39),metalMat,0,0,-.16);
+  part(sks,new THREE.CylinderGeometry(.012,.012,.57,8),metalMat,0,.018,-.68).rotation.x=Math.PI/2;
+  part(sks,new THREE.BoxGeometry(.065,.075,.3),woodMat,0,-.005,-.47);
+  part(sks,new THREE.BoxGeometry(.065,.095,.31),woodMat,0,.01,.2);
+  part(sks,new THREE.BoxGeometry(.05,.14,.075),metalMat,0,-.11,-.2,-.05);
+  part(sks,new THREE.BoxGeometry(.025,.025,.23),metalMat,0,.078,-.37);
+  part(sks,new THREE.CylinderGeometry(.022,.022,.15,10),metalMat,0,.11,-.38).rotation.x=Math.PI/2;
+  const sksFlash=muzzleFlash.clone(); sksFlash.position.set(0,.018,-.99); sks.add(sksFlash);
+
+  // Bolt-action sniper: precision barrel, large optic, cheek rest and long stock.
+  const sniper=makeVariant('bolt-sniper-family',['wpn-s2','wpn-s3']);
+  part(sniper,new THREE.BoxGeometry(.075,.105,.38),metalMat,0,0,-.13);
+  part(sniper,new THREE.CylinderGeometry(.013,.013,.78,8),metalMat,0,.018,-.75).rotation.x=Math.PI/2;
+  part(sniper,new THREE.BoxGeometry(.064,.09,.34),bootMat,0,.005,-.48);
+  part(sniper,new THREE.BoxGeometry(.07,.1,.34),bootMat,0,.01,.22);
+  part(sniper,new THREE.BoxGeometry(.07,.035,.13),bootMat,0,.075,.2);
+  part(sniper,new THREE.CylinderGeometry(.025,.025,.24,12),metalMat,0,.13,-.36).rotation.x=Math.PI/2;
+  part(sniper,new THREE.CylinderGeometry(.018,.018,.1,10),metalMat,0,.13,-.36).rotation.x=Math.PI/2;
+  const sniperFlash=muzzleFlash.clone(); sniperFlash.position.set(0,.018,-1.16); sniper.add(sniperFlash);
 
   let pistolRecoil = 0;
 
@@ -168,6 +203,8 @@ export function createHumanoidRig(opts: {
       pistol = selected;
       for (const model of pistolModels) model.group.visible = isPistol && model === selected;
       rifleGun.visible = opts.withRifle && !isPistol;
+      for (const variant of weaponVariants) variant.group.visible = Boolean(weaponId && variant.ids.includes(weaponId));
+      if (!isPistol && !weaponVariants.some((variant) => Boolean(weaponId && variant.ids.includes(weaponId)))) weaponVariants[0].group.visible = true;
     },
     updateWeaponAnimation(dtSeconds: number, firing: boolean, reloadProgress = 0): void {
       pistolRecoil = firing ? 1 : Math.max(0, pistolRecoil - Math.max(0, dtSeconds) * 8.8);
