@@ -146,3 +146,31 @@ test('Continuous waterfall outflow connects into central river and Army Camp pla
     assert.ok(Math.abs(h - ARMY_CAMP_POI.elevation) < 0.05, `Army Camp corner height ${h.toFixed(3)} == ${ARMY_CAMP_POI.elevation}`);
   }
 });
+
+test('Mountain rock fields: dense, terrain-grounded and deterministic boulders on both mountain ranges', () => {
+  const worldA = new IslandWorld();
+  const worldB = new IslandWorld();
+  const rocks = worldA.props.rocks;
+
+  assert.ok(rocks.length >= 180, `dense mountain rock placement >= 180, got ${rocks.length}`);
+  assert.ok(rocks.length <= 420, `mountain rock instance ceiling <= 420, got ${rocks.length}`);
+
+  const sitakunda = rocks.filter((r) =>
+    Math.hypot((r.x - 108) / 142, (r.z + 238) / 112) <= 1,
+  );
+  const khagrachhari = rocks.filter((r) =>
+    Math.hypot((r.x + 145) / 176, (r.z + 468) / 118) <= 1,
+  );
+  assert.ok(sitakunda.length >= 35, `Sitakunda flank has dense rock coverage, got ${sitakunda.length}`);
+  assert.ok(khagrachhari.length >= 35, `Khagrachhari flank has dense rock coverage, got ${khagrachhari.length}`);
+
+  for (let i = 0; i < rocks.length; i++) {
+    const rock = rocks[i];
+    assert.ok(Number.isFinite(rock.x) && Number.isFinite(rock.y) && Number.isFinite(rock.z), `rock ${i} has finite transform`);
+    assert.ok(rock.scale >= 0.56 && rock.scale <= 2.38, `rock ${i} uses natural size range`);
+    assert.ok(Math.abs(rock.y - (worldA.terrainHeightAt(rock.x, rock.z) - (rock.scale > 1.7 ? 0.46 : 0.24))) < 0.02,
+      `rock ${i} is embedded against terrain, not floating`);
+    assert.equal(rock.x, worldB.props.rocks[i].x, `rock ${i} placement is deterministic`);
+    assert.equal(rock.z, worldB.props.rocks[i].z, `rock ${i} placement is deterministic`);
+  }
+});
