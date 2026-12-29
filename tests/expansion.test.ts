@@ -273,8 +273,8 @@ test('Expanded IslandWorld: bridge, river, offshore islet, Army Camp plateau, an
   assert.equal(world.fishingZoneAt(700, 0), 'deepSea');
 });
 
-test('Weapon catalog: 24 fictional weapons across 6 classes with accurate range falloff', () => {
-  assert.equal(WEAPON_CATALOG.length, 24);
+test('Weapon catalog: 26 fictional weapons across 6 classes with accurate range falloff', () => {
+  assert.equal(WEAPON_CATALOG.length, 26);
   const byClass = new Map<string, number>();
   for (const w of WEAPON_CATALOG) {
     byClass.set(w.weaponClass, (byClass.get(w.weaponClass) ?? 0) + 1);
@@ -283,9 +283,9 @@ test('Weapon catalog: 24 fictional weapons across 6 classes with accurate range 
   }
   assert.equal(byClass.get('pistol'), 4);
   assert.equal(byClass.get('rifle'), 4);
-  assert.equal(byClass.get('sniper'), 3);
+  assert.equal(byClass.get('sniper'), 4);
   assert.equal(byClass.get('shotgun'), 3);
-  assert.equal(byClass.get('closeRange'), 6);
+  assert.equal(byClass.get('closeRange'), 7);
   assert.equal(byClass.get('support'), 4);
 
   const rifle = findWeapon('wpn-r1')!;
