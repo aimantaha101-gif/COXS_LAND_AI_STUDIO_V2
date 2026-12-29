@@ -1,0 +1,19 @@
+name: Rifle SMG Sniper validation
+on:
+  push:
+    branches:
+      - feature/rifle-smg-sniper-3d-foundation
+  pull_request:
+    branches:
+      - feature/rifle-smg-sniper-3d-foundation
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm test
+      - run: npm run build
