@@ -102,11 +102,14 @@ export function createHumanoidRig(opts: {
   const leftArm = makeArm(-1);
   const rightArm = makeArm(1);
 
-  const pistol = createPistolModel('wpn-p1');
-  pistol.group.position.set(0.015, -0.43, -0.18);
-  pistol.group.rotation.x = -0.08;
-  pistol.group.visible = false;
-  rightArm.add(pistol.group);
+  const pistolModels = ['wpn-p1', 'wpn-p2', 'wpn-p3', 'wpn-p4'].map((id) => createPistolModel(id));
+  let pistol = pistolModels[0];
+  for (const model of pistolModels) {
+    model.group.position.set(0.015, -0.43, -0.18);
+    model.group.rotation.x = -0.08;
+    model.group.visible = false;
+    rightArm.add(model.group);
+  }
 
   // Composite assault rifle attached to right arm
   const muzzleFlash = new THREE.Mesh(
@@ -161,7 +164,9 @@ export function createHumanoidRig(opts: {
     },
     setWeapon(weaponId: string | undefined): void {
       const isPistol = Boolean(weaponId && weaponId.startsWith('wpn-p'));
-      pistol.group.visible = isPistol;
+      const selected = pistolModels.find((model) => model.group.name === 'coxs-pistol-' + (weaponId ?? 'wpn-p1')) ?? pistolModels[0];
+      pistol = selected;
+      for (const model of pistolModels) model.group.visible = isPistol && model === selected;
       rifleGun.visible = opts.withRifle && !isPistol;
     },
     updateWeaponAnimation(dtSeconds: number, firing: boolean, reloadProgress = 0): void {
@@ -185,6 +190,7 @@ export function createHumanoidRig(opts: {
       }
     },
     dispose(): void {
+      for (const model of pistolModels) model.dispose();
       for (const d of disposables) d.dispose();
     },
   };
