@@ -546,6 +546,7 @@ export function startApp(canvas: HTMLCanvasElement, onResetInput?: () => void) {
           gameplay.fruits.stones,
           playerHitIntensity,
           !gameplay.vitals.alive,
+          gameplay.getActiveWeapon()?.state.defId,
         );
       } catch (error) {
         cancelAnimationFrame(frame);
@@ -771,6 +772,7 @@ export function startApp(canvas: HTMLCanvasElement, onResetInput?: () => void) {
     },
     reload(): void {
       gameplay.reloadActiveWeapon();
+      renderer.playWeaponReload();
       audio.playEvent('combat.reload', { allowSynthFallback: true });
       pushHud(false);
     },
