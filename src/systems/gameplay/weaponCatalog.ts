@@ -1,4 +1,4 @@
-// 24 fictional game weapon archetypes across 6 classes (abstract game stats only).
+// 26 fictional game weapon archetypes across 6 classes (abstract game stats only).
 export type WeaponClass = 'pistol' | 'rifle' | 'sniper' | 'shotgun' | 'closeRange' | 'support';
 export type WeaponRarity = 'common' | 'uncommon' | 'rare' | 'epic';
 
