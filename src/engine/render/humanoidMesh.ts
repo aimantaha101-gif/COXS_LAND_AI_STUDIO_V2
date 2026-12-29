@@ -2,6 +2,7 @@
 // the Player character and Army Camp armed guards.
 // Only src/engine/render imports Three.js.
 import * as THREE from 'three';
+import { createPistolModel } from './pistolModel.ts';
 
 export type HumanoidRig = {
   group: THREE.Group;
@@ -14,6 +15,8 @@ export type HumanoidRig = {
   rightArm: THREE.Group;
   setStride: (timeSec: number, speedNorm: number, aimRaised?: boolean) => void;
   setMuzzleFlash: (visible: boolean) => void;
+  setWeapon: (weaponId: string | undefined) => void;
+  updateWeaponAnimation: (dtSeconds: number, firing: boolean, reloadProgress?: number) => void;
   setHitReaction: (intensity: number) => void;
   setDeathPose: (dead: boolean) => void;
   dispose: () => void;
@@ -99,6 +102,12 @@ export function createHumanoidRig(opts: {
   const leftArm = makeArm(-1);
   const rightArm = makeArm(1);
 
+  const pistol = createPistolModel('wpn-p1');
+  pistol.group.position.set(0.015, -0.43, -0.18);
+  pistol.group.rotation.x = -0.08;
+  pistol.group.visible = false;
+  rightArm.add(pistol.group);
+
   // Composite assault rifle attached to right arm
   const muzzleFlash = new THREE.Mesh(
     track(new THREE.OctahedronGeometry(0.11, 0)),
@@ -106,8 +115,10 @@ export function createHumanoidRig(opts: {
   );
   muzzleFlash.visible = false;
 
+  const rifleGun = new THREE.Group();
+  rifleGun.visible = opts.withRifle;
   if (opts.withRifle) {
-    const gun = new THREE.Group();
+    const gun = rifleGun;
     gun.position.set(0.02, -0.44, -0.18);
     addMesh(gun, new THREE.BoxGeometry(0.065, 0.09, 0.42), metalMat, 0, 0, -0.06);
     addMesh(gun, new THREE.CylinderGeometry(0.018, 0.018, 0.46, 6), metalMat, 0, 0.01, -0.4).rotation.x = Math.PI * 0.5;
@@ -117,6 +128,8 @@ export function createHumanoidRig(opts: {
     gun.add(muzzleFlash);
     rightArm.add(gun);
   }
+
+  let pistolRecoil = 0;
 
   return {
     group,
@@ -144,6 +157,17 @@ export function createHumanoidRig(opts: {
     },
     setMuzzleFlash(visible: boolean): void {
       muzzleFlash.visible = visible;
+      pistol.setMuzzleFlash(visible);
+    },
+    setWeapon(weaponId: string | undefined): void {
+      const isPistol = Boolean(weaponId && weaponId.startsWith('wpn-p'));
+      pistol.group.visible = isPistol;
+      rifleGun.visible = opts.withRifle && !isPistol;
+    },
+    updateWeaponAnimation(dtSeconds: number, firing: boolean, reloadProgress = 0): void {
+      pistolRecoil = firing ? 1 : Math.max(0, pistolRecoil - Math.max(0, dtSeconds) * 8.8);
+      pistol.setRecoil(pistolRecoil);
+      pistol.setReloadProgress(reloadProgress);
     },
     setHitReaction(intensity: number): void {
       const k = Math.max(0, Math.min(1, intensity));
