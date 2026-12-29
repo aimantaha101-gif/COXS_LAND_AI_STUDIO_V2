@@ -2,7 +2,7 @@
 
 ## Implemented in this branch
 - Four pistol-specific profiles mapped to existing weapon IDs wpn-p1 through wpn-p4.
-- Attachment definitions: compact optic, threaded suppressor, extended magazine and rubberized grip.
+- Attachment definitions and optional visual meshes: compact optic, threaded suppressor, extended magazine and rubberized grip (the inventory/equip UI is still separate).
 - Pure TypeScript animation state transitions for recoil, slide cycling and magazine reload phases.
 - Procedural low-poly pistol meshes with four distinct finishes, slide, barrel, ejection-port detail, sights, trigger guard, magazine, under-barrel rail and muzzle flash.
 - Existing app fire/reload calls already dispatch combat.pistolFire and combat.reload; dedicated synthesized handgun-fire and metallic reload fallback cues are implemented in Web Audio.
