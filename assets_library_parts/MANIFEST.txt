@@ -1,0 +1,158 @@
+COX'S LAND - GITHUB PARTS MANIFEST
+Every file here is under 100 MB (GitHub single-file limit), target max 95 MB.
+Original ZIP files are untouched (store mode, no recompression).
+
+COXS_LAND_GITHUB_part01.zip - 94.0 MB - 4 original files:
+    police-car-suv.zip (73.8 MB)
+    characters-extras-01.zip (19.2 MB)
+    biman-bangladesh-airlines-airbus-a310-300.zip (0.6 MB)
+    bridge-pack-low-poly-3d-game-assets.zip (0.4 MB)
+
+COXS_LAND_GITHUB_part02.zip - 93.7 MB - 3 original files:
+    kasatka-71m-three-bolt-equipment.zip (72.6 MB)
+    2012-sea-doo-gti-se-130.zip (20.9 MB)
+    retro-ps1-room-props-pack.zip (0.2 MB)
+
+COXS_LAND_GITHUB_part03.zip - 93.5 MB - 3 original files:
+    20-npc-characters-pack-lowpoly.zip (68.7 MB)
+    day-243-waterfall.zip (23.7 MB)
+    ps-style-doors-pack.zip (1.2 MB)
+
+COXS_LAND_GITHUB_part04.zip - 92.2 MB - 2 original files:
+    wooden-homestead-3d-model-free.zip (68.6 MB)
+    dhaka-metro-rail-mrt-6-bangladesh-metro-train.zip (23.6 MB)
+
+COXS_LAND_GITHUB_part05.zip - 93.7 MB - 3 original files:
+    al-wakrah-stadium-worldcup-2022.zip (68.5 MB)
+    gun.zip (20.7 MB)
+    ps1ps2-kitchen-props-assets-free.zip (4.5 MB)
+
+COXS_LAND_GITHUB_part06.zip - 93.8 MB - 2 original files:
+    c-17a-globemaster-iii-cockpit.zip (67.1 MB)
+    sea-rocks-lima-beach.zip (26.6 MB)
+
+COXS_LAND_GITHUB_part07.zip - 93.6 MB - 2 original files:
+    bmw-m4-csl.zip (65.0 MB)
+    rascal-mini-airboat.zip (28.6 MB)
+
+COXS_LAND_GITHUB_part08.zip - 93.9 MB - 2 original files:
+    bangladesh-army-3d-military-character.zip (63.3 MB)
+    road-template.zip (30.7 MB)
+
+COXS_LAND_GITHUB_part09.zip - 92.6 MB - 2 original files:
+    bangladeshi-train-locomotive-emd-gt42acl.zip (61.8 MB)
+    bmw-m4csl.zip (30.8 MB)
+
+COXS_LAND_GITHUB_part10.zip - 93.8 MB - 3 original files:
+    toyota-hilux-revo-prerunner-2021.zip (61.4 MB)
+    akm-free-lowpoly.zip (27.6 MB)
+    abadoned-building-lowpoly.zip (4.8 MB)
+
+COXS_LAND_GITHUB_part11.zip - 92.4 MB - 3 original files:
+    mountain-terrain-haytor-dartmoor-national-park.zip (61.2 MB)
+    police-suit.zip (26.4 MB)
+    bangladesh-lhb-coach-rake.zip (4.8 MB)
+
+COXS_LAND_GITHUB_part12.zip - 93.2 MB - 2 original files:
+    dodge-charger-srt-police.zip (54.7 MB)
+    low-poly-desert-cliff.zip (38.4 MB)
+
+COXS_LAND_GITHUB_part13.zip - 93.3 MB - 2 original files:
+    akhal-teke-stallion-rigged-animated-3d-model.zip (53.7 MB)
+    sea-container-low-poly.zip (39.6 MB)
+
+COXS_LAND_GITHUB_part14.zip - 93.8 MB - 2 original files:
+    tata-bangladashi-truck.zip (48.6 MB)
+    toyota-bz4x.zip (45.2 MB)
+
+COXS_LAND_GITHUB_part15.zip - 92.8 MB - 3 original files:
+    c17-globemaster-iii.zip (45.7 MB)
+    man-sv-4x4-truck-british-army-warno-mod.zip (42.9 MB)
+    free-pack-wood-logs.zip (4.2 MB)
+
+COXS_LAND_GITHUB_part16.zip - 93.3 MB - 3 original files:
+    gravel-rally-tree-pack-27-trees-3-seasons.zip (41.6 MB)
+    p90.zip (33.9 MB)
+    military-armor-3d-model.zip (17.9 MB)
+
+COXS_LAND_GITHUB_part17.zip - 92.6 MB - 4 original files:
+    apartments.zip (33.5 MB)
+    high-cut-tactical-helmet.zip (25.7 MB)
+    steyr-aug-a1.zip (25.6 MB)
+    sand-at-sunset-beach.zip (7.8 MB)
+
+COXS_LAND_GITHUB_part18.zip - 91.9 MB - 5 original files:
+    re7-umbrella-soldier-sfm.zip (20.6 MB)
+    g19-pistol-game-ready-free-version.zip (20.3 MB)
+    weapons-pack-lowpoly-pro.zip (18.7 MB)
+    slum-area-village-lowpoly.zip (17.8 MB)
+    road--avenue--street.zip (14.6 MB)
+
+COXS_LAND_GITHUB_part19.zip - 92.1 MB - 7 original files:
+    tactical-plate-carrier-vest.zip (17.6 MB)
+    bass-boat.zip (17.5 MB)
+    vps-special-forces-4x4-french-army-warno-mod.zip (14.3 MB)
+    tactical-combat-gloves-3d-model.zip (14.0 MB)
+    poppy-playtime-co-factory-20.zip (12.8 MB)
+    mercedes-benz-w206-c220.zip (12.4 MB)
+    vintage-living-room-furniture-pack-game-ready.zip (3.4 MB)
+
+COXS_LAND_GITHUB_part20.zip - 88.6 MB - 11 original files:
+    waterfall-display-at-hilton-waikiki-hawaii.zip (12.1 MB)
+    2015-dodge-challenger-srt-hellcat-lbworks.zip (12.0 MB)
+    stylised-low-poly-grass-ground-cover.zip (11.3 MB)
+    old-factory-free.zip (11.2 MB)
+    low-poly-big-old-tree-3d-model-free.zip (11.1 MB)
+    uss-john-f-kennedy-cvn-79-aircraft-carrier.zip (10.0 MB)
+    bird-footprints-in-the-sand.zip (6.9 MB)
+    tactical-tommy-gun.zip (6.5 MB)
+    modern-tactical-vest-plate-carrier.zip (2.9 MB)
+    bridge-road-lowpoly-2.zip (2.4 MB)
+    free-pack-stylized-grass.zip (2.2 MB)
+
+SPLIT_realistic-traditional-bangladeshi-rickshaw/ - original realistic-traditional-bangladeshi-rickshaw.zip (224.4 MB), 3 chunks:
+    realistic-traditional-bangladeshi-rickshaw.zip.part001 (90.0 MB) SHA256 6e2044df68c67e5ad7c2e4cbe574eb4dd6a2f5a72a46fc90bbf37b7aa83238ed
+    realistic-traditional-bangladeshi-rickshaw.zip.part002 (90.0 MB) SHA256 50841f9eb357a195b6de21d8d00101f5e06dd4de647c3c656d1d338c8fa23882
+    realistic-traditional-bangladeshi-rickshaw.zip.part003 (44.4 MB) SHA256 7012725242cda5e577f5eefb638753a394d8ac0d49a41952b3c894e921b9e6af
+    Original SHA256: 3b6e84f211eff95b56f3a68eb203c397d1978693560244add9ae38364deef450
+    Join: cat realistic-traditional-bangladeshi-rickshaw.zip.part* > realistic-traditional-bangladeshi-rickshaw.zip   (see README_JOIN.txt in the folder)
+
+SPLIT_special-forces-operator/ - original special-forces-operator.zip (185.1 MB), 3 chunks:
+    special-forces-operator.zip.part001 (90.0 MB) SHA256 74b7bef0162ec32b21b7531d2867a1b4e842fdc4b1e4683c92d0f02d296a1fa7
+    special-forces-operator.zip.part002 (90.0 MB) SHA256 b8d37e301642e109c84ecc9665f86ff915e44927fc96f4c90c5d2d1f42bc380b
+    special-forces-operator.zip.part003 (5.1 MB) SHA256 a76a9fcd209d0a6c2ab1fcf04b15e3539fd19043942e47b9b3b08f7876a73373
+    Original SHA256: b2e94f201c377c10c6dc291b610329da527ab8191a56880b3109e4467672cbc8
+    Join: cat special-forces-operator.zip.part* > special-forces-operator.zip   (see README_JOIN.txt in the folder)
+
+SPLIT_nightforce-atacr-7-35x56-f1/ - original nightforce-atacr-7-35x56-f1.zip (183.2 MB), 3 chunks:
+    nightforce-atacr-7-35x56-f1.zip.part001 (90.0 MB) SHA256 9d9c92392b097bbd0b6aed106b57c62d80262e4f1fdffa069908ade675ca088f
+    nightforce-atacr-7-35x56-f1.zip.part002 (90.0 MB) SHA256 aa08b6c4d2220a68f35ec0d270efb5d5bbe37d1c167798fc686ed915f77443c7
+    nightforce-atacr-7-35x56-f1.zip.part003 (3.2 MB) SHA256 659f4324cc9554e9dc593b7a3b70cf547adca16b921ca44887073565b1583ded
+    Original SHA256: 63ccc667f20938d36a8e8415f8bd940ab2a610ad0ad881a4a8c20963d266ea2d
+    Join: cat nightforce-atacr-7-35x56-f1.zip.part* > nightforce-atacr-7-35x56-f1.zip   (see README_JOIN.txt in the folder)
+
+SPLIT_ultimate-animal-pack-100-animals-50-off/ - original ultimate-animal-pack-100-animals-50-off.zip (130.4 MB), 2 chunks:
+    ultimate-animal-pack-100-animals-50-off.zip.part001 (90.0 MB) SHA256 09ed57e289e55127e62426a648c546073cfe168c1820be2a7e3117089dde073e
+    ultimate-animal-pack-100-animals-50-off.zip.part002 (40.4 MB) SHA256 e6e09cb8ece766f3f0e12b04dc4bd5fbddfe741878ffebce4183f065dc7165a3
+    Original SHA256: b4a83cee400e9e361499455f184db1b6a14e0810d583b7940d005fb0acfd8d23
+    Join: cat ultimate-animal-pack-100-animals-50-off.zip.part* > ultimate-animal-pack-100-animals-50-off.zip   (see README_JOIN.txt in the folder)
+
+SPLIT_realistic-old-tree-3d-model-free/ - original realistic-old-tree-3d-model-free.zip (129.0 MB), 2 chunks:
+    realistic-old-tree-3d-model-free.zip.part001 (90.0 MB) SHA256 7274af2f66748b98f7e1b17d577c4f477ef8d1675b55e06259d10b9d677454ec
+    realistic-old-tree-3d-model-free.zip.part002 (39.0 MB) SHA256 5e77f52123f519cffa185fb719335cd03f37e9039717eb6727b2e7bb1b596ac4
+    Original SHA256: b2218d84a3a4ceee78d1e6d9013bcbdcdf6aecbaffe6791c5c71f422ab22113c
+    Join: cat realistic-old-tree-3d-model-free.zip.part* > realistic-old-tree-3d-model-free.zip   (see README_JOIN.txt in the folder)
+
+SPLIT_gau-5a-mi-gau5a-p/ - original gau-5a-mi-gau5a-p.zip (105.2 MB), 2 chunks:
+    gau-5a-mi-gau5a-p.zip.part001 (90.0 MB) SHA256 cbf325f03df5aec141da5b57c6d5d66c80f1ca32c4a16bb016e90306e9740f5c
+    gau-5a-mi-gau5a-p.zip.part002 (15.2 MB) SHA256 672ed7274bea3393c5dee41f2e17deaebf719676cd7f103b0a5fc6ebfdc51333
+    Original SHA256: 2bf4050571c05bad7ee81e73a0ad4b6bcffcbcd3fe841bf87a55e5f419cc5ac2
+    Join: cat gau-5a-mi-gau5a-p.zip.part* > gau-5a-mi-gau5a-p.zip   (see README_JOIN.txt in the folder)
+
+SPLIT_stone-atelier-two-storey-shop-with-terrace/ - original stone-atelier-two-storey-shop-with-terrace.zip (104.4 MB), 2 chunks:
+    stone-atelier-two-storey-shop-with-terrace.zip.part001 (90.0 MB) SHA256 569498842824f3ebcb1ecf98aa6270e1c31915cb7fbe206b52a4010c61f2cb55
+    stone-atelier-two-storey-shop-with-terrace.zip.part002 (14.4 MB) SHA256 28a5911334b271131af517b7a2a74e89f985ddc075ada632e5cd3b603454f896
+    Original SHA256: e9289c9268ef04312ccff815ab156d596fb2c3586844b6590aee21e3838bb2c6
+    Join: cat stone-atelier-two-storey-shop-with-terrace.zip.part* > stone-atelier-two-storey-shop-with-terrace.zip   (see README_JOIN.txt in the folder)
+
+TOTAL: 20 part ZIPs + 7 split sets = all 75 original files, each exactly once.
