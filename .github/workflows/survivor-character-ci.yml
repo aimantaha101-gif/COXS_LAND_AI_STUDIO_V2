@@ -1,9 +1,9 @@
 name: Survivor character integration CI
 on:
   pull_request:
-    branches: [main]
+    branches: [main, phase-1-character-stabilization]
   push:
-    branches: [main, feature/survivor-character-integration]
+    branches: [main, feature/survivor-character-integration, feature/character-code-foundation-v2]
 permissions:
   contents: read
 jobs:
