@@ -130,6 +130,7 @@ export function createRenderer(
   let playerSex: SurvivorSex = 'male';
   let playerVisual = createHighDetailSurvivor(playerSex);
   let animatedPlayerVisual: AnimatedCharacterInstance | null = null;
+  let animatedPlayerAssetScale = 1;
   let currentSuitHex = getSuitColorHex('jungle');
   let currentAccentHex = getVisorColorHex('obsidian');
   let currentVisualScale = 1;
@@ -226,7 +227,7 @@ export function createRenderer(
       currentAccentHex = getVisorColorHex(next.visorId);
       currentVisualScale = next.visualScale;
       playerVisual.setAppearance(currentSuitHex, currentAccentHex, currentVisualScale);
-      if (animatedPlayerVisual) animatedPlayerVisual.group.scale.setScalar(currentVisualScale);
+      if (animatedPlayerVisual) animatedPlayerVisual.group.scale.setScalar(animatedPlayerAssetScale * currentVisualScale);
     },
     /** Load a real GLB/GLTF character; retain the procedural survivor as a safe fallback. */
     async setPlayerCharacterAsset(definition: CharacterAssetDefinition): Promise<boolean> {
@@ -240,7 +241,8 @@ export function createRenderer(
       if (lost) { next.dispose(); return false; }
       const previous = animatedPlayerVisual;
       animatedPlayerVisual = next;
-      next.group.scale.setScalar(currentVisualScale);
+      animatedPlayerAssetScale = definition.scale ?? 1;
+      next.group.scale.setScalar(animatedPlayerAssetScale * currentVisualScale);
       scene.add(next.group);
       playerVisual.group.visible = false;
       if (previous) { scene.remove(previous.group); previous.dispose(); }
@@ -252,6 +254,7 @@ export function createRenderer(
         scene.remove(animatedPlayerVisual.group);
         animatedPlayerVisual.dispose();
         animatedPlayerVisual = null;
+        animatedPlayerAssetScale = 1;
       }
       playerVisual.group.visible = true;
     },
@@ -261,6 +264,7 @@ export function createRenderer(
         scene.remove(animatedPlayerVisual.group);
         animatedPlayerVisual.dispose();
         animatedPlayerVisual = null;
+        animatedPlayerAssetScale = 1;
       }
       playerVisual.group.visible = true;
       const oldGroup = playerVisual.group;
