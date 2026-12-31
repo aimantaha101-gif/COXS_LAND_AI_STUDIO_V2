@@ -120,7 +120,7 @@ function torsoGeometry(width: number, depth: number): THREE.BufferGeometry {
     new THREE.Vector2(width * 0.70, 0.31),
   ];
   const geometry = new THREE.LatheGeometry(profile, 32);
-  geometry.rotateX(Math.PI / 2);
+  // LatheGeometry is already aligned to the character's vertical Y axis.
   geometry.scale(1, 1, depth / width);
   geometry.computeVertexNormals();
   return geometry;
