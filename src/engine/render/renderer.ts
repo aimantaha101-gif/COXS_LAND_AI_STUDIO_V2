@@ -302,7 +302,7 @@ export function createRenderer(
       playerVisual.group.rotation.y = player.yaw;
       const speedNorm =
         player.moveState === 'run' ? 1.0 :
-        player.moveState === 'walk' || player.moveState === 'swim' ? 0.55 : 0;
+        player.moveState === 'walk' || player.moveState === 'swim' || player.moveState === 'climb' ? 0.55 : 0;
       playerVisual.setPose(
         playerMuzzleFlash ? 'aim' :
         player.moveState === 'run' ? 'run' :
