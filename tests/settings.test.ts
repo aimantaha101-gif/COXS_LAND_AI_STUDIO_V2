@@ -58,6 +58,7 @@ test('sanitizeGameSettings clamps extreme values and rejects invalid ids safely'
   assert.equal(clean.audio.masterVolume, 1);
   assert.equal(clean.audio.musicVolume, 0);
   assert.equal(clean.audio.musicEnabled, false);
+  assert.equal(clean.character.sex, 'male');
   assert.equal(clean.character.suitId, 'jungle');
   assert.equal(clean.character.visorId, 'obsidian');
   assert.equal(clean.character.visualScale, 1.06);
@@ -81,6 +82,7 @@ test('settings storage persists round-trip and recovers cleanly from corrupted J
   const store = memoryStorage();
   const custom = createDefaultSettings();
   custom.camera.followDistance = 12.4;
+  custom.character.sex = 'female';
   custom.character.suitId = 'coastal';
   custom.audio.ambienceEnabled = false;
   custom.controls.opacity = 0.7;
@@ -88,6 +90,7 @@ test('settings storage persists round-trip and recovers cleanly from corrupted J
   assert.equal(saveGameSettings(custom, store), true);
   const loaded = loadGameSettings(store);
   assert.equal(loaded.camera.followDistance, 12.4);
+  assert.equal(loaded.character.sex, 'female');
   assert.equal(loaded.character.suitId, 'coastal');
   assert.equal(loaded.audio.ambienceEnabled, false);
   assert.equal(loaded.controls.opacity, 0.7);
@@ -96,4 +99,20 @@ test('settings storage persists round-trip and recovers cleanly from corrupted J
   store.setItem('coxs-land:settings:v1', '{not valid json!!!');
   const recovered = loadGameSettings(store);
   assert.deepEqual(recovered.camera, DEFAULT_CAMERA_SETTINGS);
+});
+
+
+test('character sex selection is sanitized and defaults safely for old saves', () => {
+  const defaults = sanitizeGameSettings({ character: { suitId: 'jungle', visorId: 'obsidian', visualScale: 1 } });
+  assert.equal(defaults.character.sex, 'male');
+
+  const female = sanitizeGameSettings({
+    character: { sex: 'female', suitId: 'sand', visorId: 'amber', visualScale: 1 },
+  });
+  assert.equal(female.character.sex, 'female');
+
+  const invalid = sanitizeGameSettings({
+    character: { sex: 'other' as never, suitId: 'jungle', visorId: 'obsidian', visualScale: 1 },
+  });
+  assert.equal(invalid.character.sex, 'male');
 });
