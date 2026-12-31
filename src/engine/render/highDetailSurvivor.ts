@@ -6,6 +6,8 @@ export interface HighDetailSurvivor {
   group: THREE.Group;
   update(deltaSeconds: number, locomotion: number): void;
   setPose(pose: 'idle' | 'walk' | 'run' | 'aim'): void;
+  setAppearance(suitHex: number, accentHex: number, scale: number): void;
+  setMuzzleFlash(visible: boolean): void;
   dispose(): void;
 }
 
@@ -307,6 +309,34 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
   const leftArm = makeArm(-1);
   const rightArm = makeArm(1);
 
+  // Compact survivor rifle: stock, receiver, handguard, barrel, sights and magazine.
+  const rifle = new THREE.Group();
+  rifle.name = 'Survivor_Rifle';
+  rifle.position.set(0.015, 1.055, 0.205);
+  group.add(rifle);
+  mesh(rifle, new THREE.BoxGeometry(0.085, 0.085, 0.34), dark,
+    'Rifle_Receiver', new THREE.Vector3(0, 0, 0.015));
+  mesh(rifle, new THREE.BoxGeometry(0.075, 0.07, 0.18), webbing,
+    'Rifle_Handguard', new THREE.Vector3(0, 0.005, 0.205));
+  mesh(rifle, new THREE.BoxGeometry(0.075, 0.10, 0.12), dark,
+    'Rifle_Stock', new THREE.Vector3(0, -0.01, -0.205));
+  mesh(rifle, new THREE.CylinderGeometry(0.014, 0.014, 0.30, 10), metal,
+    'Rifle_Barrel', new THREE.Vector3(0, 0.012, 0.405)).rotation.x = Math.PI / 2;
+  mesh(rifle, new THREE.BoxGeometry(0.055, 0.14, 0.065), dark,
+    'Rifle_Magazine', new THREE.Vector3(0, -0.105, 0.035)).rotation.x = -0.12;
+  mesh(rifle, new THREE.BoxGeometry(0.045, 0.025, 0.055), metal,
+    'Rifle_Front_Sight', new THREE.Vector3(0, 0.052, 0.34));
+  mesh(rifle, new THREE.BoxGeometry(0.05, 0.03, 0.075), metal,
+    'Rifle_Optic', new THREE.Vector3(0, 0.065, 0.015));
+  const muzzleFlash = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffd36b }),
+  );
+  muzzleFlash.name = 'Rifle_Muzzle_Flash';
+  muzzleFlash.position.set(0, 0.012, 0.56);
+  muzzleFlash.visible = false;
+  rifle.add(muzzleFlash);
+
   // Articulated legs with shaped thighs, knees, shins and rugged boots
   const legPivots: THREE.Group[] = [];
   const makeLeg = (side: number) => {
@@ -387,6 +417,12 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     group,
     update,
     setPose(nextPose) { pose = nextPose; },
+    setAppearance(suitHex, accentHex, scale) {
+      shirt.color.setHex(suitHex);
+      accent.color.setHex(accentHex);
+      group.scale.setScalar(THREE.MathUtils.clamp(scale, 0.94, 1.06));
+    },
+    setMuzzleFlash(visible) { muzzleFlash.visible = visible; },
     dispose,
   };
 }
