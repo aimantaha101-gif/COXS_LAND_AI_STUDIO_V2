@@ -5,7 +5,7 @@ export type SurvivorSex = 'male' | 'female';
 export interface HighDetailSurvivor {
   group: THREE.Group;
   update(deltaSeconds: number, locomotion: number): void;
-  setPose(pose: 'idle' | 'walk' | 'run' | 'aim'): void;
+  setPose(pose: 'idle' | 'walk' | 'run' | 'aim' | 'jump' | 'fall' | 'land' | 'swim' | 'climb'): void;
   setAppearance(suitHex: number, accentHex: number, scale: number): void;
   setMuzzleFlash(visible: boolean): void;
   dispose(): void;
@@ -384,21 +384,60 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     'Collar_Tab', new THREE.Vector3(0, 1.385, 0.12));
 
   let elapsed = 0;
-  let pose: 'idle' | 'walk' | 'run' | 'aim' = 'idle';
+  let pose: 'idle' | 'walk' | 'run' | 'aim' | 'jump' | 'fall' | 'land' | 'swim' | 'climb' = 'idle';
 
   const update = (deltaSeconds: number, locomotion: number) => {
     const dt = Math.min(Math.max(deltaSeconds, 0), 0.05);
     elapsed += dt;
     const amount = THREE.MathUtils.clamp(locomotion, 0, 1);
-    const moving = amount > 0.035 && pose !== 'aim';
-    const frequency = pose === 'run' ? 11.5 : 7.2;
+    const moving = amount > 0.035 && (pose === 'walk' || pose === 'run' || pose === 'swim' || pose === 'climb');
+    const frequency = pose === 'run' ? 11.5 : pose === 'swim' ? 3.8 : 7.2;
     const swing = moving ? Math.sin(elapsed * frequency) * amount : 0;
-    leftLeg.rotation.x = swing * (pose === 'run' ? 0.82 : 0.58);
-    rightLeg.rotation.x = -swing * (pose === 'run' ? 0.82 : 0.58);
-    leftArm.rotation.x = pose === 'aim' ? -0.88 : -swing * 0.42;
-    rightArm.rotation.x = pose === 'aim' ? -1.18 : swing * 0.42;
-    leftArm.rotation.z = pose === 'aim' ? 0.22 : 0;
-    rightArm.rotation.z = pose === 'aim' ? -0.12 : 0;
+
+    // Reset each frame first so transitions never accumulate rotation drift.
+    leftLeg.rotation.set(0, 0, 0);
+    rightLeg.rotation.set(0, 0, 0);
+    leftArm.rotation.set(0, 0, 0);
+    rightArm.rotation.set(0, 0, 0);
+
+    if (pose === 'aim') {
+      leftArm.rotation.x = -0.88;
+      rightArm.rotation.x = -1.18;
+      leftArm.rotation.z = 0.22;
+      rightArm.rotation.z = -0.12;
+    } else if (pose === 'jump') {
+      leftLeg.rotation.x = -0.28;
+      rightLeg.rotation.x = -0.28;
+      leftArm.rotation.x = -0.72;
+      rightArm.rotation.x = -0.72;
+    } else if (pose === 'fall') {
+      leftLeg.rotation.x = 0.18;
+      rightLeg.rotation.x = -0.18;
+      leftArm.rotation.z = 0.62;
+      rightArm.rotation.z = -0.62;
+      leftArm.rotation.x = -0.18;
+      rightArm.rotation.x = -0.18;
+    } else if (pose === 'land') {
+      leftLeg.rotation.x = 0.22;
+      rightLeg.rotation.x = 0.22;
+      leftArm.rotation.x = -0.32;
+      rightArm.rotation.x = -0.32;
+    } else if (pose === 'swim') {
+      leftArm.rotation.x = swing * 0.9 - 0.25;
+      rightArm.rotation.x = -swing * 0.9 - 0.25;
+      leftLeg.rotation.x = -swing * 0.42;
+      rightLeg.rotation.x = swing * 0.42;
+    } else if (pose === 'climb') {
+      leftArm.rotation.x = swing * 0.8 - 0.7;
+      rightArm.rotation.x = -swing * 0.8 - 0.7;
+      leftLeg.rotation.x = -swing * 0.5;
+      rightLeg.rotation.x = swing * 0.5;
+    } else {
+      leftLeg.rotation.x = swing * (pose === 'run' ? 0.82 : 0.58);
+      rightLeg.rotation.x = -swing * (pose === 'run' ? 0.82 : 0.58);
+      leftArm.rotation.x = -swing * 0.42;
+      rightArm.rotation.x = swing * 0.42;
+    }
     head.rotation.y = Math.sin(elapsed * 0.65) * 0.018;
   };
 
