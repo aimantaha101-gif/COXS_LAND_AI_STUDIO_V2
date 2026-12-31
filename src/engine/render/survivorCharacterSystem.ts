@@ -6,7 +6,7 @@ import {
   type SurvivorSex,
 } from './highDetailSurvivor.ts';
 
-export type SurvivorMotion = 'idle' | 'walk' | 'run' | 'aim';
+export type SurvivorMotion = 'idle' | 'walk' | 'run' | 'aim' | 'jump' | 'fall' | 'land' | 'swim' | 'climb';
 
 export interface SurvivorVisualOptions {
   sex: SurvivorSex;
@@ -47,14 +47,19 @@ export class SurvivorCharacterSystem {
 
     const nextMotion: SurvivorMotion =
       player.moveState === 'run' ? 'run' :
-      player.moveState === 'walk' ? 'walk' : 'idle';
+      player.moveState === 'walk' ? 'walk' :
+      player.moveState === 'jump' ? 'jump' :
+      player.moveState === 'fall' ? 'fall' :
+      player.moveState === 'land' ? 'land' :
+      player.moveState === 'swim' ? 'swim' :
+      player.moveState === 'climb' ? 'climb' : 'idle';
 
     if (entry.motion !== nextMotion) {
       entry.motion = nextMotion;
       entry.visual.setPose(nextMotion);
     }
 
-    entry.locomotion = nextMotion === 'run' ? 1 : nextMotion === 'walk' ? 0.58 : 0;
+    entry.locomotion = nextMotion === 'run' ? 1 : nextMotion === 'walk' || nextMotion === 'swim' || nextMotion === 'climb' ? 0.58 : 0;
     return group;
   }
 
@@ -76,7 +81,7 @@ export class SurvivorCharacterSystem {
       entry.motion = motion;
       entry.visual.setPose(motion);
     }
-    entry.locomotion = motion === 'run' ? 1 : motion === 'walk' ? 0.58 : 0;
+    entry.locomotion = motion === 'run' ? 1 : motion === 'walk' || motion === 'swim' || motion === 'climb' ? 0.58 : 0;
     return group;
   }
 
