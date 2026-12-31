@@ -2,12 +2,17 @@ import * as THREE from 'three';
 
 export type SurvivorSex = 'male' | 'female';
 
+/** Local procedural mesh forward is +Z; player simulation forward is -Z. */
+export const SURVIVOR_FORWARD_YAW_OFFSET = Math.PI;
+
 export interface HighDetailSurvivor {
   group: THREE.Group;
   update(deltaSeconds: number, locomotion: number): void;
   setPose(pose: 'idle' | 'walk' | 'run' | 'aim' | 'jump' | 'fall' | 'land' | 'swim' | 'climb'): void;
   setAppearance(suitHex: number, accentHex: number, scale: number): void;
   setMuzzleFlash(visible: boolean): void;
+  /** Named rig sockets for weapons, tools, backpacks and future accessories. */
+  getAttachment(name: 'rightHand' | 'leftHand' | 'weaponGrip' | 'backpack'): THREE.Object3D | null;
   dispose(): void;
 }
 
@@ -298,21 +303,31 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     shoulderPivot.position.set(side * shoulder * 0.91, 1.36, 0);
     group.add(shoulderPivot);
     capsule(shoulderPivot, 'Upper_Arm', shirt, 0.067, 0.245, [0, -0.16, 0], side * 0.06);
-    ellipsoid(shoulderPivot, 'Elbow_Pad', vest, [0, -0.315, 0.008], [0.062, 0.065, 0.07], 18);
-    capsule(shoulderPivot, 'Forearm', shirt, 0.052, 0.235, [0, -0.43, 0.005], side * -0.04);
-    capsule(shoulderPivot, 'Wrist_Glove_Cuff', dark, 0.052, 0.045, [0, -0.565, 0.005]);
-    const hand = makeHand(shoulderPivot, 'Gloved_Hand', skin, 0.042);
-    hand.position.set(0, -0.60, 0.012);
-    return shoulderPivot;
+    const elbowPivot = new THREE.Group();
+    elbowPivot.name = side < 0 ? 'Left_Elbow' : 'Right_Elbow';
+    elbowPivot.position.set(0, -0.315, 0.008);
+    shoulderPivot.add(elbowPivot);
+    ellipsoid(elbowPivot, 'Elbow_Pad', vest, [0, 0, 0], [0.062, 0.065, 0.07], 18);
+    capsule(elbowPivot, 'Forearm', shirt, 0.052, 0.235, [0, -0.115, 0], side * -0.04);
+    capsule(elbowPivot, 'Wrist_Glove_Cuff', dark, 0.052, 0.045, [0, -0.25, 0]);
+    const hand = makeHand(elbowPivot, 'Gloved_Hand', skin, 0.042);
+    hand.position.set(0, -0.285, 0.012);
+    return { shoulder: shoulderPivot, elbow: elbowPivot, hand };
   };
-  const leftArm = makeArm(-1);
-  const rightArm = makeArm(1);
+  const leftArmRig = makeArm(-1);
+  const rightArmRig = makeArm(1);
+  const leftArm = leftArmRig.shoulder;
+  const rightArm = rightArmRig.shoulder;
 
   // Compact survivor rifle: stock, receiver, handguard, barrel, sights and magazine.
   const rifle = new THREE.Group();
   rifle.name = 'Survivor_Rifle';
-  rifle.position.set(0.015, 1.055, 0.205);
-  group.add(rifle);
+  rifle.position.set(0, 0, 0);
+  const weaponGrip = new THREE.Group();
+  weaponGrip.name = 'Weapon_Grip_Socket';
+  weaponGrip.position.set(0.015, 1.055, 0.205);
+  group.add(weaponGrip);
+  weaponGrip.add(rifle);
   mesh(rifle, new THREE.BoxGeometry(0.085, 0.085, 0.34), dark,
     'Rifle_Receiver', new THREE.Vector3(0, 0, 0.015));
   mesh(rifle, new THREE.BoxGeometry(0.075, 0.07, 0.18), webbing,
@@ -343,30 +358,35 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     hipPivot.position.set(side * (female ? 0.105 : 0.115), 0.86, 0);
     group.add(hipPivot);
     capsule(hipPivot, 'Thigh', pants, female ? 0.082 : 0.091, 0.30, [0, -0.19, 0]);
-    ellipsoid(hipPivot, 'Knee_Pad', dark, [0, -0.365, 0.055], [0.072, 0.075, 0.045], 18);
-    capsule(hipPivot, 'Shin', pants, 0.064, 0.285, [0, -0.54, 0]);
-    capsule(hipPivot, 'Boot_Upper', boots, 0.075, 0.105, [0, -0.755, 0.025]);
-    ellipsoid(hipPivot, 'Boot_Toe', boots, [0, -0.81, 0.095], [0.078, 0.055, 0.145], 20);
-    mesh(hipPivot, new THREE.BoxGeometry(0.145, 0.025, 0.24), dark,
-      'Boot_Sole', new THREE.Vector3(0, -0.86, 0.075));
+    const kneePivot = new THREE.Group();
+    kneePivot.name = side < 0 ? 'Left_Knee' : 'Right_Knee';
+    kneePivot.position.set(0, -0.365, 0.005);
+    hipPivot.add(kneePivot);
+    ellipsoid(kneePivot, 'Knee_Pad', dark, [0, 0, 0.05], [0.072, 0.075, 0.045], 18);
+    capsule(kneePivot, 'Shin', pants, 0.064, 0.285, [0, -0.175, 0]);
+    capsule(kneePivot, 'Boot_Upper', boots, 0.075, 0.105, [0, -0.39, 0.025]);
+    ellipsoid(kneePivot, 'Boot_Toe', boots, [0, -0.445, 0.095], [0.078, 0.055, 0.145], 20);
+    mesh(kneePivot, new THREE.BoxGeometry(0.145, 0.025, 0.24), dark,
+      'Boot_Sole', new THREE.Vector3(0, -0.495, 0.075));
     for (let i = 0; i < 4; i++) {
-      capsule(hipPivot, 'Boot_Lace', accent, 0.004, 0.045,
-        [0, -0.735 - i * 0.022, 0.103]);
+      capsule(kneePivot, 'Boot_Lace', accent, 0.004, 0.045,
+        [0, -0.37 - i * 0.022, 0.103]);
     }
-    return hipPivot;
+    return { hip: hipPivot, knee: kneePivot };
   };
-  const leftLeg = makeLeg(-1);
-  const rightLeg = makeLeg(1);
+  const leftLegRig = makeLeg(-1);
+  const rightLegRig = makeLeg(1);
+  const leftLeg = leftLegRig.hip;
+  const rightLeg = rightLegRig.hip;
 
   // Face and hair
   const head = makeHead(group, palette, sex, mats);
 
   // Small stitched seams and fabric reinforcement panels
-  for (const side of [-1, 1]) {
-    capsule(group, 'Trouser_Seam', webbing, 0.004, 0.43,
-      [side * 0.115, 0.53, 0.055]);
-    ellipsoid(group, 'Knee_Reinforcement', webbing,
-      [side * 0.115, 0.43, 0.047], [0.062, 0.085, 0.018], 16);
+  for (const [side, legRig] of [[-1, leftLegRig], [1, rightLegRig]] as const) {
+    capsule(legRig.hip, 'Trouser_Seam', webbing, 0.004, 0.30, [side * 0.075, -0.19, 0.055]);
+    ellipsoid(legRig.knee, 'Knee_Reinforcement', webbing,
+      [side * 0.012, 0, 0.078], [0.062, 0.085, 0.018], 16);
   }
 
   // Character-specific silhouette details
@@ -376,7 +396,7 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
       'Chest_Unit_Patch', new THREE.Vector3(0.10, 1.30, 0.169));
   } else {
     ellipsoid(group, 'Male_Shirt_Hem', shirt, [0, 0.99, 0], [0.19, 0.06, 0.12], 24);
-    ellipsoid(group, 'Beard_Shadow', getMat(palette.hair), [0, 1.46, 0.09], [0.075, 0.025, 0.035], 18);
+    ellipsoid(head, 'Beard_Shadow', getMat(palette.hair), [0, -0.105, 0.092], [0.078, 0.026, 0.035], 18);
   }
 
   // A subtle neck scarf / collar tab
@@ -399,12 +419,18 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     rightLeg.rotation.set(0, 0, 0);
     leftArm.rotation.set(0, 0, 0);
     rightArm.rotation.set(0, 0, 0);
+    leftArmRig.elbow.rotation.set(0, 0, 0);
+    rightArmRig.elbow.rotation.set(0, 0, 0);
+    leftLegRig.knee.rotation.set(0, 0, 0);
+    rightLegRig.knee.rotation.set(0, 0, 0);
 
     if (pose === 'aim') {
       leftArm.rotation.x = -0.88;
       rightArm.rotation.x = -1.18;
       leftArm.rotation.z = 0.22;
       rightArm.rotation.z = -0.12;
+      leftArmRig.elbow.rotation.x = -0.28;
+      rightArmRig.elbow.rotation.x = -0.18;
     } else if (pose === 'jump') {
       leftLeg.rotation.x = -0.28;
       rightLeg.rotation.x = -0.28;
@@ -435,6 +461,8 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     } else {
       leftLeg.rotation.x = swing * (pose === 'run' ? 0.82 : 0.58);
       rightLeg.rotation.x = -swing * (pose === 'run' ? 0.82 : 0.58);
+      leftLegRig.knee.rotation.x = Math.max(0, -swing) * (pose === 'run' ? 0.72 : 0.34);
+      rightLegRig.knee.rotation.x = Math.max(0, swing) * (pose === 'run' ? 0.72 : 0.34);
       leftArm.rotation.x = -swing * 0.42;
       rightArm.rotation.x = swing * 0.42;
     }
@@ -459,6 +487,13 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
       group.scale.setScalar(THREE.MathUtils.clamp(scale, 0.94, 1.06));
     },
     setMuzzleFlash(visible) { muzzleFlash.visible = visible; },
+    getAttachment(name) {
+      if (name === 'rightHand') return rightArmRig.hand;
+      if (name === 'leftHand') return leftArmRig.hand;
+      if (name === 'weaponGrip') return weaponGrip;
+      if (name === 'backpack') return group.getObjectByName('Field_Backpack') ?? null;
+      return null;
+    },
     dispose,
   };
 }

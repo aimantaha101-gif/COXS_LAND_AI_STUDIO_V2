@@ -46,3 +46,8 @@ A feature is not done merely because code compiles. It must:
 ## Asset and licensing policy
 
 Use only assets whose licence permits the intended commercial game use and modification. Record source URL, creator, licence name, attribution requirements, download date, original filename, and modifications. Do not assume that "free download" means commercially reusable. Do not commit ripped game assets, unlicensed marketplace files, or assets with unclear provenance.
+
+
+## Current code foundation handoff
+
+Read `PHASE_2_CODE_FOUNDATION_HANDOFF.md` before adding or replacing character assets. It records the implemented render-layer APIs, forward-axis convention, procedural rig hierarchy, asset-loading contract, integration example, and remaining real-asset/QA work.

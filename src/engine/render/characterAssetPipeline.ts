@@ -38,12 +38,15 @@ export type CharacterAssetDefinition = {
   id: CharacterAssetId;
   url: string;
   scale?: number;
+  /** Added to simulation yaw after the source model's forward axis is inspected. */
+  forwardYawOffset?: number;
   /** Optional exact source clip names; aliases are tried when omitted. */
   clips?: Partial<Record<CharacterAnimation, string>>;
 };
 
 export type AnimatedCharacterInstance = {
   group: THREE.Group;
+  forwardYawOffset: number;
   hasAnimation: (name: CharacterAnimation) => boolean;
   play: (name: CharacterAnimation, fadeSeconds?: number) => boolean;
   update: (deltaSeconds: number) => void;
@@ -104,6 +107,9 @@ export async function createAnimatedCharacter(
   const gltf = await loadAsset(definition.url);
   const cloned = cloneSkinned(gltf.scene) as THREE.Group;
   const scale = definition.scale ?? 1;
+  if (!Number.isFinite(scale) || scale <= 0) throw new Error(`Character asset scale must be positive and finite: ${definition.id}`);
+  const forwardYawOffset = definition.forwardYawOffset ?? 0;
+  if (!Number.isFinite(forwardYawOffset)) throw new Error(`Character asset forwardYawOffset must be finite: ${definition.id}`);
   cloned.scale.setScalar(scale);
 
   const mixer = new THREE.AnimationMixer(cloned);
@@ -118,11 +124,17 @@ export async function createAnimatedCharacter(
 
   return {
     group: cloned,
+    forwardYawOffset,
     hasAnimation: (name) => actions.has(name),
     play(name, fadeSeconds = 0.18) {
       if (disposed) return false;
       const next = actions.get(name);
-      if (!next) return false;
+      if (!next) {
+        const previous = active ? actions.get(active) : undefined;
+        previous?.fadeOut(Math.max(0, fadeSeconds));
+        active = null;
+        return false;
+      }
       if (active === name && next.isRunning()) return true;
       const previous = active ? actions.get(active) : undefined;
       next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).fadeIn(Math.max(0, fadeSeconds)).play();
