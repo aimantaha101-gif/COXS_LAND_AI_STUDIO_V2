@@ -42,7 +42,10 @@ export type AudioSettings = {
 export type CharacterSuitId = 'jungle' | 'coastal' | 'sand' | 'night' | 'crimson' | 'olive';
 export type CharacterVisorId = 'obsidian' | 'amber' | 'cyan' | 'orange';
 
+export type CharacterSex = 'male' | 'female';
+
 export type CharacterSettings = {
+  sex: CharacterSex;
   suitId: CharacterSuitId;
   visorId: CharacterVisorId;
   /** Subtle safe cosmetic scale; never alters collision hitbox or physics. */
@@ -149,6 +152,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
 };
 
 export const DEFAULT_CHARACTER_SETTINGS: CharacterSettings = {
+  sex: 'male',
   suitId: 'jungle',
   visorId: 'obsidian',
   visualScale: 1.0,
@@ -262,6 +266,7 @@ export function sanitizeCharacterSettings(input?: Partial<CharacterSettings>): C
     ? (input!.visorId as CharacterVisorId)
     : DEFAULT_CHARACTER_SETTINGS.visorId;
   return {
+    sex: input?.sex === 'female' ? 'female' : 'male',
     suitId: validSuit,
     visorId: validVisor,
     visualScale: clamp(input?.visualScale ?? DEFAULT_CHARACTER_SETTINGS.visualScale, 0.94, 1.06, 1.0),
