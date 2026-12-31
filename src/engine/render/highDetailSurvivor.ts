@@ -132,11 +132,12 @@ function makeHead(
   parent: THREE.Object3D,
   palette: CharacterPalette,
   sex: SurvivorSex,
-  mats: Map<number, THREE.MeshStandardMaterial>,
+  mats: Map<string, THREE.MeshStandardMaterial>,
 ) {
   const get = (hex: number) => {
-    let found = mats.get(hex);
-    if (!found) { found = standard(hex); mats.set(hex, found); }
+    const key = `face:${hex}`;
+    let found = mats.get(key);
+    if (!found) { found = standard(hex); mats.set(key, found); }
     return found;
   };
   const skin = get(palette.skin);
@@ -164,7 +165,7 @@ function makeHead(
     ellipsoid(head, 'EyeSocket', shadow, [side * 0.052, 0.031, 0.101], [0.039, 0.026, 0.018], 20);
     ellipsoid(head, 'EyeWhite', eyeWhite, [side * 0.052, 0.032, 0.115], [0.026, 0.016, 0.012], 20);
     ellipsoid(head, 'Iris', iris, [side * 0.052, 0.032, 0.126], [0.011, 0.013, 0.006], 16);
-    ellipsoid(head, 'Pupil', standard(0x100d0b), [side * 0.052, 0.032, 0.131], [0.005, 0.008, 0.004], 12);
+    ellipsoid(head, 'Pupil', get(0x100d0b), [side * 0.052, 0.032, 0.131], [0.005, 0.008, 0.004], 12);
     capsule(head, 'Eyebrow', hair, 0.009, 0.052, [side * 0.052, 0.068, 0.112], side * -0.12);
     ellipsoid(head, 'Cheek', skin, [side * 0.078, -0.045, 0.083], [0.045, 0.037, 0.026], 18);
   }
@@ -177,7 +178,7 @@ function makeHead(
     for (const side of [-1, 1]) {
       capsule(head, 'LongHairLock', hair, 0.034, 0.19, [side * 0.12, -0.105, -0.018], side * 0.08);
     }
-    ellipsoid(head, 'HairTie', standard(0x554033), [0, -0.015, -0.145], [0.045, 0.035, 0.035], 16);
+    ellipsoid(head, 'HairTie', get(0x554033), [0, -0.015, -0.145], [0.045, 0.035, 0.035], 16);
   } else {
     ellipsoid(head, 'HairBack', hair, [0, 0.015, -0.092], [0.13, 0.13, 0.065], 24);
     ellipsoid(head, 'BeardJaw', hair, [0, -0.12, 0.015], [0.09, 0.045, 0.095], 24);
@@ -206,9 +207,9 @@ function makeHand(
 
 export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
   const palette = PALETTES[sex];
-  const mats = new Map<number, THREE.MeshStandardMaterial>();
+  const mats = new Map<string, THREE.MeshStandardMaterial>();
   const getMat = (hex: number, roughness = 0.78, metalness = 0.02) => {
-    const key = hex ^ Math.round(roughness * 1000) ^ Math.round(metalness * 10000);
+    const key = `body:${hex}:${roughness}:${metalness}`;
     let found = mats.get(key);
     if (!found) { found = standard(hex, roughness, metalness); mats.set(key, found); }
     return found;
@@ -291,13 +292,11 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
   }
 
   // Articulated arms, elbow pads, forearms and detailed hands
-  const armPivots: THREE.Group[] = [];
   const makeArm = (side: number) => {
     const shoulderPivot = new THREE.Group();
     shoulderPivot.name = side < 0 ? 'Left_Shoulder' : 'Right_Shoulder';
     shoulderPivot.position.set(side * shoulder * 0.91, 1.36, 0);
     group.add(shoulderPivot);
-    armPivots.push(shoulderPivot);
     capsule(shoulderPivot, 'Upper_Arm', shirt, 0.067, 0.245, [0, -0.16, 0], side * 0.06);
     ellipsoid(shoulderPivot, 'Elbow_Pad', vest, [0, -0.315, 0.008], [0.062, 0.065, 0.07], 18);
     capsule(shoulderPivot, 'Forearm', shirt, 0.052, 0.235, [0, -0.43, 0.005], side * -0.04);
@@ -338,13 +337,11 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
   rifle.add(muzzleFlash);
 
   // Articulated legs with shaped thighs, knees, shins and rugged boots
-  const legPivots: THREE.Group[] = [];
   const makeLeg = (side: number) => {
     const hipPivot = new THREE.Group();
     hipPivot.name = side < 0 ? 'Left_Hip' : 'Right_Hip';
-    hipPivot.position.set(side * (female ? 0.105 : 0.115), 0.83, 0);
+    hipPivot.position.set(side * (female ? 0.105 : 0.115), 0.86, 0);
     group.add(hipPivot);
-    legPivots.push(hipPivot);
     capsule(hipPivot, 'Thigh', pants, female ? 0.082 : 0.091, 0.30, [0, -0.19, 0]);
     ellipsoid(hipPivot, 'Knee_Pad', dark, [0, -0.365, 0.055], [0.072, 0.075, 0.045], 18);
     capsule(hipPivot, 'Shin', pants, 0.064, 0.285, [0, -0.54, 0]);
