@@ -2,6 +2,24 @@
 
 You are the implementation engineer for COX'S LAND V2. Follow the character engineering package in this directory.
 
+## Current implementation handoff — read this before continuing
+
+The Phase 1 read-only audit has already been performed and a code foundation has been committed. Do not restart from an old workspace snapshot and do not recreate parallel/duplicate character systems.
+
+- Working branch: `feature/character-code-foundation-v2`
+- Draft review: pull request #2, targeting `phase-1-character-stabilization` (do not merge without explicit approval).
+- Start by verifying the current branch head on GitHub; the latest commit may be newer than the original code-foundation commit.
+- Read `PHASE_2_CODE_FOUNDATION_HANDOFF.md` in full before editing.
+- Inspect the implemented changes in `highDetailSurvivor.ts`, `characterAssetPipeline.ts`, `renderer.ts`, and `survivorCharacterSystem.ts`. Extend these exact APIs instead of creating another loader, rig, renderer, or socket system.
+- The procedural forward-axis correction and `SURVIVOR_FORWARD_YAW_OFFSET` are intentional. Do not add a second PI rotation.
+- The renderer now provides `setPlayerCharacterAsset()` and `clearPlayerCharacterAsset()`. Configure them only after confirming real asset paths, local forward axes, scale, licence, and clip names.
+- Existing CI on the draft pull request runs `npm install`, `npm run typecheck`, `npm test`, and `npm run build`. Check the latest run rather than relying on a previous run.
+- The actual supplied binary character archives may not be present in this workspace. Verify the archives before claiming import/conversion. If missing, report exactly which files are unavailable and request them; do not fabricate models or clips.
+
+The first implementation task after verifying the repository is to inspect the current code foundation and CI results, then complete the real asset inventory and configure one verified male GLB through the existing API. Only after it works should you proceed to female, NPC, modular equipment, and animation expansion.
+
+---
+
 ## Non-negotiable rules
 
 1. Work only in the imported V2 repository. Verify repository name, branch, and latest commit before editing.
