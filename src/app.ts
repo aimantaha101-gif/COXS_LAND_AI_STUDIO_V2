@@ -159,6 +159,7 @@ export function startApp(canvas: HTMLCanvasElement, onResetInput?: () => void) {
   const renderer = createRenderer(canvas, QUALITY[hud.get().quality], (contextLost) => hud.set({ contextLost }), world);
   renderer.setCameraSettings(initialSettings.camera);
   renderer.setCharacterAppearance(initialSettings.character);
+  renderer.setPlayerCharacterSex(initialSettings.character.sex);
   const perf = new PerfMonitor();
   let frame = 0;
   let last = 0;
@@ -801,6 +802,7 @@ export function startApp(canvas: HTMLCanvasElement, onResetInput?: () => void) {
       renderer.setCameraSettings(next.camera);
       cameraPitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, next.camera.verticalAngle));
       renderer.setCharacterAppearance(next.character);
+      renderer.setPlayerCharacterSex(next.character.sex);
       audio.applySettings(next.audio);
     },
     previewAudioCue(): void {
