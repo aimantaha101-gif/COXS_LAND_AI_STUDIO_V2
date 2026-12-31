@@ -306,7 +306,12 @@ export function createRenderer(
       playerVisual.setPose(
         playerMuzzleFlash ? 'aim' :
         player.moveState === 'run' ? 'run' :
-        player.moveState === 'walk' || player.moveState === 'swim' ? 'walk' : 'idle',
+        player.moveState === 'walk' ? 'walk' :
+        player.moveState === 'jump' ? 'jump' :
+        player.moveState === 'fall' ? 'fall' :
+        player.moveState === 'land' ? 'land' :
+        player.moveState === 'swim' ? 'swim' :
+        player.moveState === 'climb' ? 'climb' : 'idle',
       );
       playerVisual.update(dt, speedNorm);
       playerVisual.setMuzzleFlash(playerMuzzleFlash);
