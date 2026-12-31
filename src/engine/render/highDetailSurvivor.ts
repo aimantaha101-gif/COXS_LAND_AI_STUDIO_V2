@@ -402,7 +402,6 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     rightArm.rotation.x = pose === 'aim' ? -1.18 : swing * 0.42;
     leftArm.rotation.z = pose === 'aim' ? 0.22 : 0;
     rightArm.rotation.z = pose === 'aim' ? -0.12 : 0;
-    group.position.y = moving ? Math.abs(Math.sin(elapsed * frequency * 2)) * 0.022 : 0;
     head.rotation.y = Math.sin(elapsed * 0.65) * 0.018;
   };
 
