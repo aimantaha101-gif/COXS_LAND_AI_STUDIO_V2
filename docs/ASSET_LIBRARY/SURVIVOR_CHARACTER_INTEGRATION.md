@@ -2,7 +2,8 @@
 
 ## What is included
 - `highDetailSurvivor.ts`: procedural male/female survivor meshes and clothing details.
-- `survivorCharacterSystem.ts`: render-layer lifecycle adapter for player and NPC visuals.
+- `survivorCharacterSystem.ts`: reusable render-layer lifecycle adapter for player and NPC visuals.
+- `renderer.ts`: now uses the detailed male survivor as the active player model, including gait, aim pose, rifle muzzle flash and cosmetic suit colors. It exposes `setPlayerCharacterSex('male' | 'female')` to switch the active player visual.
 - Player simulation remains in `src/systems/player/playerSystem.ts`; no Three.js dependency is added there.
 
 ## Renderer hookup
