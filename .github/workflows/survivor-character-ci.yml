@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/survivor-character-integration]
+    branches: [main, feature/survivor-character-integration]
 permissions:
   contents: read
 jobs:
