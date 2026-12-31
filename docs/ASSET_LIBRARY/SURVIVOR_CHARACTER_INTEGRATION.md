@@ -31,4 +31,4 @@ Call `survivorVisuals.dispose()` when the renderer/scene is destroyed. For NPCs,
 This adapter is ready to be called by the game renderer, but it does not replace the existing renderer's player mesh until that renderer invokes `syncPlayer` and removes/hides the old placeholder mesh. The repository renderer entry point must be connected in a follow-up once its actual owner file is identified. Do not instantiate a second player visual alongside the old placeholder.
 
 ## Current animation scope
-Idle, walk, run and aim poses are supported by the procedural model. Jump/fall/land currently display the idle pose until dedicated upper/lower-body animation is added. Swimming also needs a dedicated swim cycle.
+Idle, walk, run, aim, jump, fall, land, swim and climb procedural poses are supported. These are lightweight mesh-pivot animations, not a skinned motion-capture rig; weapon-specific hand IK and reload/recoil cycles remain future work.
