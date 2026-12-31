@@ -410,6 +410,7 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     group.traverse((object) => {
       if (object instanceof THREE.Mesh) object.geometry.dispose();
     });
+    (muzzleFlash.material as THREE.Material).dispose();
     for (const material of mats.values()) material.dispose();
   };
 
