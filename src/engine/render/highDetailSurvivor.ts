@@ -5,7 +5,9 @@ export type SurvivorSex = 'male' | 'female';
 export interface HighDetailSurvivor {
   group: THREE.Group;
   update(deltaSeconds: number, locomotion: number): void;
-  setPose(pose: 'idle' | 'walk' | 'run' | 'aim'): void;
+  setPose(pose: 'idle' | 'walk' | 'run' | 'aim' | 'jump' | 'fall' | 'land' | 'swim' | 'climb'): void;
+  setAppearance(suitHex: number, accentHex: number, scale: number): void;
+  setMuzzleFlash(visible: boolean): void;
   dispose(): void;
 }
 
@@ -130,11 +132,12 @@ function makeHead(
   parent: THREE.Object3D,
   palette: CharacterPalette,
   sex: SurvivorSex,
-  mats: Map<number, THREE.MeshStandardMaterial>,
+  mats: Map<string, THREE.MeshStandardMaterial>,
 ) {
   const get = (hex: number) => {
-    let found = mats.get(hex);
-    if (!found) { found = standard(hex); mats.set(hex, found); }
+    const key = `face:${hex}`;
+    let found = mats.get(key);
+    if (!found) { found = standard(hex); mats.set(key, found); }
     return found;
   };
   const skin = get(palette.skin);
@@ -162,7 +165,7 @@ function makeHead(
     ellipsoid(head, 'EyeSocket', shadow, [side * 0.052, 0.031, 0.101], [0.039, 0.026, 0.018], 20);
     ellipsoid(head, 'EyeWhite', eyeWhite, [side * 0.052, 0.032, 0.115], [0.026, 0.016, 0.012], 20);
     ellipsoid(head, 'Iris', iris, [side * 0.052, 0.032, 0.126], [0.011, 0.013, 0.006], 16);
-    ellipsoid(head, 'Pupil', standard(0x100d0b), [side * 0.052, 0.032, 0.131], [0.005, 0.008, 0.004], 12);
+    ellipsoid(head, 'Pupil', get(0x100d0b), [side * 0.052, 0.032, 0.131], [0.005, 0.008, 0.004], 12);
     capsule(head, 'Eyebrow', hair, 0.009, 0.052, [side * 0.052, 0.068, 0.112], side * -0.12);
     ellipsoid(head, 'Cheek', skin, [side * 0.078, -0.045, 0.083], [0.045, 0.037, 0.026], 18);
   }
@@ -175,7 +178,7 @@ function makeHead(
     for (const side of [-1, 1]) {
       capsule(head, 'LongHairLock', hair, 0.034, 0.19, [side * 0.12, -0.105, -0.018], side * 0.08);
     }
-    ellipsoid(head, 'HairTie', standard(0x554033), [0, -0.015, -0.145], [0.045, 0.035, 0.035], 16);
+    ellipsoid(head, 'HairTie', get(0x554033), [0, -0.015, -0.145], [0.045, 0.035, 0.035], 16);
   } else {
     ellipsoid(head, 'HairBack', hair, [0, 0.015, -0.092], [0.13, 0.13, 0.065], 24);
     ellipsoid(head, 'BeardJaw', hair, [0, -0.12, 0.015], [0.09, 0.045, 0.095], 24);
@@ -204,9 +207,9 @@ function makeHand(
 
 export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
   const palette = PALETTES[sex];
-  const mats = new Map<number, THREE.MeshStandardMaterial>();
+  const mats = new Map<string, THREE.MeshStandardMaterial>();
   const getMat = (hex: number, roughness = 0.78, metalness = 0.02) => {
-    const key = hex ^ Math.round(roughness * 1000) ^ Math.round(metalness * 10000);
+    const key = `body:${hex}:${roughness}:${metalness}`;
     let found = mats.get(key);
     if (!found) { found = standard(hex, roughness, metalness); mats.set(key, found); }
     return found;
@@ -289,13 +292,11 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
   }
 
   // Articulated arms, elbow pads, forearms and detailed hands
-  const armPivots: THREE.Group[] = [];
   const makeArm = (side: number) => {
     const shoulderPivot = new THREE.Group();
     shoulderPivot.name = side < 0 ? 'Left_Shoulder' : 'Right_Shoulder';
     shoulderPivot.position.set(side * shoulder * 0.91, 1.36, 0);
     group.add(shoulderPivot);
-    armPivots.push(shoulderPivot);
     capsule(shoulderPivot, 'Upper_Arm', shirt, 0.067, 0.245, [0, -0.16, 0], side * 0.06);
     ellipsoid(shoulderPivot, 'Elbow_Pad', vest, [0, -0.315, 0.008], [0.062, 0.065, 0.07], 18);
     capsule(shoulderPivot, 'Forearm', shirt, 0.052, 0.235, [0, -0.43, 0.005], side * -0.04);
@@ -307,14 +308,40 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
   const leftArm = makeArm(-1);
   const rightArm = makeArm(1);
 
+  // Compact survivor rifle: stock, receiver, handguard, barrel, sights and magazine.
+  const rifle = new THREE.Group();
+  rifle.name = 'Survivor_Rifle';
+  rifle.position.set(0.015, 1.055, 0.205);
+  group.add(rifle);
+  mesh(rifle, new THREE.BoxGeometry(0.085, 0.085, 0.34), dark,
+    'Rifle_Receiver', new THREE.Vector3(0, 0, 0.015));
+  mesh(rifle, new THREE.BoxGeometry(0.075, 0.07, 0.18), webbing,
+    'Rifle_Handguard', new THREE.Vector3(0, 0.005, 0.205));
+  mesh(rifle, new THREE.BoxGeometry(0.075, 0.10, 0.12), dark,
+    'Rifle_Stock', new THREE.Vector3(0, -0.01, -0.205));
+  mesh(rifle, new THREE.CylinderGeometry(0.014, 0.014, 0.30, 10), metal,
+    'Rifle_Barrel', new THREE.Vector3(0, 0.012, 0.405)).rotation.x = Math.PI / 2;
+  mesh(rifle, new THREE.BoxGeometry(0.055, 0.14, 0.065), dark,
+    'Rifle_Magazine', new THREE.Vector3(0, -0.105, 0.035)).rotation.x = -0.12;
+  mesh(rifle, new THREE.BoxGeometry(0.045, 0.025, 0.055), metal,
+    'Rifle_Front_Sight', new THREE.Vector3(0, 0.052, 0.34));
+  mesh(rifle, new THREE.BoxGeometry(0.05, 0.03, 0.075), metal,
+    'Rifle_Optic', new THREE.Vector3(0, 0.065, 0.015));
+  const muzzleFlash = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffd36b }),
+  );
+  muzzleFlash.name = 'Rifle_Muzzle_Flash';
+  muzzleFlash.position.set(0, 0.012, 0.56);
+  muzzleFlash.visible = false;
+  rifle.add(muzzleFlash);
+
   // Articulated legs with shaped thighs, knees, shins and rugged boots
-  const legPivots: THREE.Group[] = [];
   const makeLeg = (side: number) => {
     const hipPivot = new THREE.Group();
     hipPivot.name = side < 0 ? 'Left_Hip' : 'Right_Hip';
-    hipPivot.position.set(side * (female ? 0.105 : 0.115), 0.83, 0);
+    hipPivot.position.set(side * (female ? 0.105 : 0.115), 0.86, 0);
     group.add(hipPivot);
-    legPivots.push(hipPivot);
     capsule(hipPivot, 'Thigh', pants, female ? 0.082 : 0.091, 0.30, [0, -0.19, 0]);
     ellipsoid(hipPivot, 'Knee_Pad', dark, [0, -0.365, 0.055], [0.072, 0.075, 0.045], 18);
     capsule(hipPivot, 'Shin', pants, 0.064, 0.285, [0, -0.54, 0]);
@@ -357,22 +384,60 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     'Collar_Tab', new THREE.Vector3(0, 1.385, 0.12));
 
   let elapsed = 0;
-  let pose: 'idle' | 'walk' | 'run' | 'aim' = 'idle';
+  let pose: 'idle' | 'walk' | 'run' | 'aim' | 'jump' | 'fall' | 'land' | 'swim' | 'climb' = 'idle';
 
   const update = (deltaSeconds: number, locomotion: number) => {
     const dt = Math.min(Math.max(deltaSeconds, 0), 0.05);
     elapsed += dt;
     const amount = THREE.MathUtils.clamp(locomotion, 0, 1);
-    const moving = amount > 0.035 && pose !== 'aim';
-    const frequency = pose === 'run' ? 11.5 : 7.2;
+    const moving = amount > 0.035 && (pose === 'walk' || pose === 'run' || pose === 'swim' || pose === 'climb');
+    const frequency = pose === 'run' ? 11.5 : pose === 'swim' ? 3.8 : 7.2;
     const swing = moving ? Math.sin(elapsed * frequency) * amount : 0;
-    leftLeg.rotation.x = swing * (pose === 'run' ? 0.82 : 0.58);
-    rightLeg.rotation.x = -swing * (pose === 'run' ? 0.82 : 0.58);
-    leftArm.rotation.x = pose === 'aim' ? -0.88 : -swing * 0.42;
-    rightArm.rotation.x = pose === 'aim' ? -1.18 : swing * 0.42;
-    leftArm.rotation.z = pose === 'aim' ? 0.22 : 0;
-    rightArm.rotation.z = pose === 'aim' ? -0.12 : 0;
-    group.position.y = moving ? Math.abs(Math.sin(elapsed * frequency * 2)) * 0.022 : 0;
+
+    // Reset each frame first so transitions never accumulate rotation drift.
+    leftLeg.rotation.set(0, 0, 0);
+    rightLeg.rotation.set(0, 0, 0);
+    leftArm.rotation.set(0, 0, 0);
+    rightArm.rotation.set(0, 0, 0);
+
+    if (pose === 'aim') {
+      leftArm.rotation.x = -0.88;
+      rightArm.rotation.x = -1.18;
+      leftArm.rotation.z = 0.22;
+      rightArm.rotation.z = -0.12;
+    } else if (pose === 'jump') {
+      leftLeg.rotation.x = -0.28;
+      rightLeg.rotation.x = -0.28;
+      leftArm.rotation.x = -0.72;
+      rightArm.rotation.x = -0.72;
+    } else if (pose === 'fall') {
+      leftLeg.rotation.x = 0.18;
+      rightLeg.rotation.x = -0.18;
+      leftArm.rotation.z = 0.62;
+      rightArm.rotation.z = -0.62;
+      leftArm.rotation.x = -0.18;
+      rightArm.rotation.x = -0.18;
+    } else if (pose === 'land') {
+      leftLeg.rotation.x = 0.22;
+      rightLeg.rotation.x = 0.22;
+      leftArm.rotation.x = -0.32;
+      rightArm.rotation.x = -0.32;
+    } else if (pose === 'swim') {
+      leftArm.rotation.x = swing * 0.9 - 0.25;
+      rightArm.rotation.x = -swing * 0.9 - 0.25;
+      leftLeg.rotation.x = -swing * 0.42;
+      rightLeg.rotation.x = swing * 0.42;
+    } else if (pose === 'climb') {
+      leftArm.rotation.x = swing * 0.8 - 0.7;
+      rightArm.rotation.x = -swing * 0.8 - 0.7;
+      leftLeg.rotation.x = -swing * 0.5;
+      rightLeg.rotation.x = swing * 0.5;
+    } else {
+      leftLeg.rotation.x = swing * (pose === 'run' ? 0.82 : 0.58);
+      rightLeg.rotation.x = -swing * (pose === 'run' ? 0.82 : 0.58);
+      leftArm.rotation.x = -swing * 0.42;
+      rightArm.rotation.x = swing * 0.42;
+    }
     head.rotation.y = Math.sin(elapsed * 0.65) * 0.018;
   };
 
@@ -380,6 +445,7 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     group.traverse((object) => {
       if (object instanceof THREE.Mesh) object.geometry.dispose();
     });
+    (muzzleFlash.material as THREE.Material).dispose();
     for (const material of mats.values()) material.dispose();
   };
 
@@ -387,6 +453,12 @@ export function createHighDetailSurvivor(sex: SurvivorSex): HighDetailSurvivor {
     group,
     update,
     setPose(nextPose) { pose = nextPose; },
+    setAppearance(suitHex, accentHex, scale) {
+      shirt.color.setHex(suitHex);
+      accent.color.setHex(accentHex);
+      group.scale.setScalar(THREE.MathUtils.clamp(scale, 0.94, 1.06));
+    },
+    setMuzzleFlash(visible) { muzzleFlash.visible = visible; },
     dispose,
   };
 }

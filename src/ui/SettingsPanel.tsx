@@ -388,6 +388,27 @@ export function SettingsPanel({
 
           {activeTab === 'character' && (
             <div className="settings-group">
+              <div className="settings-subhead">Character</div>
+              <div className="swatch-row" role="group" aria-label="Player character">
+                <button
+                  type="button"
+                  aria-pressed={draft.character.sex === 'male'}
+                  onClick={() =>
+                    onChange({ ...draft, character: { ...draft.character, sex: 'male' } })
+                  }
+                >
+                  Male Survivor
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={draft.character.sex === 'female'}
+                  onClick={() =>
+                    onChange({ ...draft, character: { ...draft.character, sex: 'female' } })
+                  }
+                >
+                  Female Survivor
+                </button>
+              </div>
               <div className="settings-subhead">Suit / Outfit Color</div>
               <div className="swatch-row">
                 {CHARACTER_SUITS.map((s) => (
@@ -443,7 +464,7 @@ export function SettingsPanel({
               </label>
 
               <p className="settings-note">
-                Physical hitbox stays fixed for fair collision. Face, hair, clothing meshes, and rigs can be connected once final character model assets are added.
+                Physical hitbox stays fixed for fair collision. Male and female survivor models are connected to the active player. Changing the selection updates the live character immediately; saving keeps the choice for the next session.
               </p>
 
               <button

@@ -16,7 +16,7 @@ import {
 import type { FruitInstance, ThrownStone } from '../../systems/gameplay/fruitInteraction.ts';
 import { SEA_LEVEL, type IslandWorld } from '../../systems/world/islandWorld.ts';
 import { createCombatVfx } from './combatVfx.ts';
-import { createHumanoidRig } from './humanoidMesh.ts';
+import { createHighDetailSurvivor, type SurvivorSex } from './highDetailSurvivor.ts';
 import { createIslandScene, type GuardVisualState } from './islandScene.ts';
 import { sampleOceanWaveHeight } from './waterSurface.ts';
 
@@ -124,17 +124,15 @@ export function createRenderer(
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const islandScene = createIslandScene(scene, world, maxAnisotropy, supportsVertexTextures);
 
-  // Composite procedural tactical player rig (articulated limbs, vest, backpack, helmet, visor, rifle).
-  const playerRig = createHumanoidRig({
-    suitHex: 0x2f6f4e,
-    vestHex: 0x3b4436,
-    skinHex: 0xc2936d,
-    helmetHex: 0x2d3a2c,
-    visorHex: 0x1e293b,
-    withRifle: true,
-    withBackpack: true,
-  });
-  scene.add(playerRig.group);
+  // Detailed male survivor is the active local-player visual. Female is available
+  // through createHighDetailSurvivor('female') for character selection/NPC spawning.
+  let playerSex: SurvivorSex = 'male';
+  let playerVisual = createHighDetailSurvivor(playerSex);
+  let currentSuitHex = getSuitColorHex('jungle');
+  let currentAccentHex = getVisorColorHex('obsidian');
+  let currentVisualScale = 1;
+  playerVisual.setAppearance(currentSuitHex, currentAccentHex, currentVisualScale);
+  scene.add(playerVisual.group);
   const combatVfx = createCombatVfx(scene);
 
   let profile = quality;
@@ -222,10 +220,24 @@ export function createRenderer(
       }
     },
     setCharacterAppearance(next: CharacterSettings): void {
-      playerRig.bodyMat.color.setHex(getSuitColorHex(next.suitId));
-      playerRig.visorMat.color.setHex(getVisorColorHex(next.visorId));
-      const s = Math.max(0.94, Math.min(1.06, next.visualScale));
-      playerRig.group.scale.setScalar(s);
+      currentSuitHex = getSuitColorHex(next.suitId);
+      currentAccentHex = getVisorColorHex(next.visorId);
+      currentVisualScale = next.visualScale;
+      playerVisual.setAppearance(currentSuitHex, currentAccentHex, currentVisualScale);
+    },
+    setPlayerCharacterSex(nextSex: SurvivorSex): void {
+      if (nextSex === playerSex) return;
+      const oldGroup = playerVisual.group;
+      const position = oldGroup.position.clone();
+      const rotation = oldGroup.rotation.clone();
+      scene.remove(oldGroup);
+      playerVisual.dispose();
+      playerSex = nextSex;
+      playerVisual = createHighDetailSurvivor(playerSex);
+      playerVisual.group.position.copy(position);
+      playerVisual.group.rotation.copy(rotation);
+      playerVisual.setAppearance(currentSuitHex, currentAccentHex, currentVisualScale);
+      scene.add(playerVisual.group);
     },
     triggerFootSplash(x: number, y: number, z: number, kind: 'mud' | 'water' | 'wetSand'): void {
       islandScene.triggerFootSplash(x, y, z, kind);
@@ -286,18 +298,25 @@ export function createRenderer(
       islandScene.update(simTime, lighting, player.position, guards, fruits, stones);
       combatVfx.update(dt);
 
-      playerRig.group.position.set(x, y, z);
-      playerRig.group.rotation.y = player.yaw;
+      playerVisual.group.position.set(x, y, z);
+      playerVisual.group.rotation.y = player.yaw;
       const speedNorm =
-        player.moveState === 'run' ? 1.0 : player.moveState === 'walk' ? 0.55 : player.moveState === 'swim' ? 0.45 : 0;
-      playerRig.setStride(simTime, speedNorm, playerMuzzleFlash);
-      playerRig.setMuzzleFlash(playerMuzzleFlash);
-      if (playerDead) {
-        playerRig.setDeathPose(true);
-      } else {
-        playerRig.setDeathPose(false);
-        playerRig.setHitReaction(playerHitIntensity);
-      }
+        player.moveState === 'run' ? 1.0 :
+        player.moveState === 'walk' || player.moveState === 'swim' || player.moveState === 'climb' ? 0.55 : 0;
+      playerVisual.setPose(
+        playerMuzzleFlash ? 'aim' :
+        player.moveState === 'run' ? 'run' :
+        player.moveState === 'walk' ? 'walk' :
+        player.moveState === 'jump' ? 'jump' :
+        player.moveState === 'fall' ? 'fall' :
+        player.moveState === 'land' ? 'land' :
+        player.moveState === 'swim' ? 'swim' :
+        player.moveState === 'climb' ? 'climb' : 'idle',
+      );
+      playerVisual.update(dt, speedNorm);
+      playerVisual.setMuzzleFlash(playerMuzzleFlash);
+      // Keep the character upright while applying a restrained hit/death response.
+      playerVisual.group.rotation.z = playerDead ? 0.12 : Math.min(0.08, playerHitIntensity * 0.08);
 
       // Apply live height & slight left/right shoulder offset perpendicular to camera yaw.
       const rightX = Math.cos(camYaw);
@@ -394,7 +413,7 @@ export function createRenderer(
       window.removeEventListener('resize', resize);
       islandScene.dispose();
       combatVfx.dispose();
-      playerRig.dispose();
+      playerVisual.dispose();
       envRT?.dispose();
       roomEnv?.dispose();
       pmrem?.dispose();
