@@ -16,7 +16,8 @@ import {
 import type { FruitInstance, ThrownStone } from '../../systems/gameplay/fruitInteraction.ts';
 import { SEA_LEVEL, type IslandWorld } from '../../systems/world/islandWorld.ts';
 import { createCombatVfx } from './combatVfx.ts';
-import { createHighDetailSurvivor, type SurvivorSex } from './highDetailSurvivor.ts';
+import { createHighDetailSurvivor, SURVIVOR_FORWARD_YAW_OFFSET, type SurvivorSex } from './highDetailSurvivor.ts';
+import { createAnimatedCharacter, type AnimatedCharacterInstance, type CharacterAssetDefinition, type CharacterAnimation } from './characterAssetPipeline.ts';
 import { createIslandScene, type GuardVisualState } from './islandScene.ts';
 import { sampleOceanWaveHeight } from './waterSurface.ts';
 
@@ -128,6 +129,7 @@ export function createRenderer(
   // through createHighDetailSurvivor('female') for character selection/NPC spawning.
   let playerSex: SurvivorSex = 'male';
   let playerVisual = createHighDetailSurvivor(playerSex);
+  let animatedPlayerVisual: AnimatedCharacterInstance | null = null;
   let currentSuitHex = getSuitColorHex('jungle');
   let currentAccentHex = getVisorColorHex('obsidian');
   let currentVisualScale = 1;
@@ -224,9 +226,43 @@ export function createRenderer(
       currentAccentHex = getVisorColorHex(next.visorId);
       currentVisualScale = next.visualScale;
       playerVisual.setAppearance(currentSuitHex, currentAccentHex, currentVisualScale);
+      if (animatedPlayerVisual) animatedPlayerVisual.group.scale.setScalar(currentVisualScale);
+    },
+    /** Load a real GLB/GLTF character; retain the procedural survivor as a safe fallback. */
+    async setPlayerCharacterAsset(definition: CharacterAssetDefinition): Promise<boolean> {
+      let next: AnimatedCharacterInstance;
+      try {
+        next = await createAnimatedCharacter(definition);
+      } catch (error) {
+        console.warn(`[COXS LAND] Character asset failed to load (${definition.id}); keeping procedural fallback.`, error);
+        return false;
+      }
+      if (lost) { next.dispose(); return false; }
+      const previous = animatedPlayerVisual;
+      animatedPlayerVisual = next;
+      next.group.scale.setScalar(currentVisualScale);
+      scene.add(next.group);
+      playerVisual.group.visible = false;
+      if (previous) { scene.remove(previous.group); previous.dispose(); }
+      return true;
+    },
+    /** Restore the built-in survivor and release the active GLB instance. */
+    clearPlayerCharacterAsset(): void {
+      if (animatedPlayerVisual) {
+        scene.remove(animatedPlayerVisual.group);
+        animatedPlayerVisual.dispose();
+        animatedPlayerVisual = null;
+      }
+      playerVisual.group.visible = true;
     },
     setPlayerCharacterSex(nextSex: SurvivorSex): void {
       if (nextSex === playerSex) return;
+      if (animatedPlayerVisual) {
+        scene.remove(animatedPlayerVisual.group);
+        animatedPlayerVisual.dispose();
+        animatedPlayerVisual = null;
+      }
+      playerVisual.group.visible = true;
       const oldGroup = playerVisual.group;
       const position = oldGroup.position.clone();
       const rotation = oldGroup.rotation.clone();
@@ -299,7 +335,8 @@ export function createRenderer(
       combatVfx.update(dt);
 
       playerVisual.group.position.set(x, y, z);
-      playerVisual.group.rotation.y = player.yaw;
+      // Procedural mesh face is +Z; the simulation's forward convention is -Z.
+      playerVisual.group.rotation.y = player.yaw + SURVIVOR_FORWARD_YAW_OFFSET;
       const speedNorm =
         player.moveState === 'run' ? 1.0 :
         player.moveState === 'walk' || player.moveState === 'swim' || player.moveState === 'climb' ? 0.55 : 0;
@@ -315,6 +352,17 @@ export function createRenderer(
       );
       playerVisual.update(dt, speedNorm);
       playerVisual.setMuzzleFlash(playerMuzzleFlash);
+      if (animatedPlayerVisual) {
+        animatedPlayerVisual.group.position.set(x, y, z);
+        animatedPlayerVisual.group.rotation.y = player.yaw + animatedPlayerVisual.forwardYawOffset;
+        const animation: CharacterAnimation = playerMuzzleFlash ? 'aim' :
+          player.moveState === 'run' ? 'run' : player.moveState === 'walk' ? 'walk' :
+          player.moveState === 'jump' ? 'jump' : player.moveState === 'fall' ? 'fall' :
+          player.moveState === 'land' ? 'land' : player.moveState === 'swim' ? 'swim' :
+          player.moveState === 'climb' ? 'climb' : 'idle';
+        animatedPlayerVisual.play(animation);
+        animatedPlayerVisual.update(dt);
+      }
       // Keep the character upright while applying a restrained hit/death response.
       playerVisual.group.rotation.z = playerDead ? 0.12 : Math.min(0.08, playerHitIntensity * 0.08);
 
@@ -414,6 +462,11 @@ export function createRenderer(
       islandScene.dispose();
       combatVfx.dispose();
       playerVisual.dispose();
+      if (animatedPlayerVisual) {
+        scene.remove(animatedPlayerVisual.group);
+        animatedPlayerVisual.dispose();
+        animatedPlayerVisual = null;
+      }
       envRT?.dispose();
       roomEnv?.dispose();
       pmrem?.dispose();

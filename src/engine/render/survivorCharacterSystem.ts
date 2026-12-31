@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { PlayerState } from '../../core/contracts.ts';
 import {
   createHighDetailSurvivor,
+  SURVIVOR_FORWARD_YAW_OFFSET,
   type HighDetailSurvivor,
   type SurvivorSex,
 } from './highDetailSurvivor.ts';
@@ -43,7 +44,7 @@ export class SurvivorCharacterSystem {
     const entry = this.entries.get(player.id)!;
 
     group.position.set(player.position.x, player.position.y, player.position.z);
-    group.rotation.set(0, player.yaw, 0);
+    group.rotation.set(0, player.yaw + SURVIVOR_FORWARD_YAW_OFFSET, 0);
 
     const nextMotion: SurvivorMotion =
       player.moveState === 'run' ? 'run' :
@@ -76,7 +77,7 @@ export class SurvivorCharacterSystem {
     const entry = this.entries.get(id)!;
 
     group.position.copy(position);
-    group.rotation.set(0, yaw, 0);
+    group.rotation.set(0, yaw + SURVIVOR_FORWARD_YAW_OFFSET, 0);
     if (entry.motion !== motion) {
       entry.motion = motion;
       entry.visual.setPose(motion);
