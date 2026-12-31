@@ -1,34 +1,46 @@
 # Survivor character integration
 
-## What is included
-- `highDetailSurvivor.ts`: procedural male/female survivor meshes and clothing details.
-- `survivorCharacterSystem.ts`: reusable render-layer lifecycle adapter for player and NPC visuals.
-- `renderer.ts`: now uses the detailed male survivor as the active player model, including gait, aim pose, rifle muzzle flash and cosmetic suit colors. It exposes `setPlayerCharacterSex('male' | 'female')` to switch the active player visual.
-- Player simulation remains in `src/systems/player/playerSystem.ts`; no Three.js dependency is added there.
+## Current status
 
-## Renderer hookup
-Create one instance after the Three.js scene is created:
+The male and female survivor visuals are integrated into the active local-player renderer on `main`. This is not just a standalone adapter or a documentation-only change.
 
-```ts
-import { SurvivorCharacterSystem } from './survivorCharacterSystem.ts';
+- `highDetailSurvivor.ts` creates the procedural male/female survivor visuals.
+- `renderer.ts` creates the male survivor by default, renders the player's current movement pose, applies suit/visor colors, and can replace the active visual with the female survivor while preserving world position and rotation.
+- `app.ts` applies the saved character selection at startup and whenever settings are applied.
+- `SettingsPanel.tsx` exposes Male Survivor and Female Survivor under Settings → Character.
+- `gameSettings.ts` persists the selection and safely defaults old/invalid saves to male.
+- `survivorCharacterSystem.ts` remains available as a reusable render-layer adapter for future NPC integration.
 
-const survivorVisuals = new SurvivorCharacterSystem(scene);
+## How to use it in the game
+
+1. Open COX'S LAND.
+2. Open **Settings → Character**.
+3. Choose **Male Survivor** or **Female Survivor**.
+4. Choose the suit and visor colors if desired.
+5. Apply/close Settings. The active local-player visual should update without resetting the player's position or camera.
+6. Reload the game to confirm the selected character persists.
+
+The default character is Male Survivor for new and older saves.
+
+## Build and automated checks
+
+From the repository root:
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run build
 ```
 
-During the render/update loop, after the simulation has advanced:
+The feature branch's final push and pull-request CI runs both passed all four steps. PR #1 was then squash-merged into `main`.
 
-```ts
-const player = game.systems.player.players[0];
-if (player) {
-  survivorVisuals.syncPlayer(player, { sex: 'male' }); // choose 'female' for the female survivor
-}
-survivorVisuals.update(deltaSeconds);
-```
+## Rendering and animation scope
 
-Call `survivorVisuals.dispose()` when the renderer/scene is destroyed. For NPCs, call `syncNpc(id, position, yaw, motion, { sex })`; call `remove(id)` when an NPC despawns.
+The characters are lightweight procedural Three.js mesh assemblies designed to avoid adding a large external model download. Supported visual poses include idle, walk, run, aim, jump, fall, land, swim and climb. The model includes tactical clothing/gear and a rifle visual.
 
-## Important integration boundary
-This adapter is ready to be called by the game renderer, but it does not replace the existing renderer's player mesh until that renderer invokes `syncPlayer` and removes/hides the old placeholder mesh. The repository renderer entry point must be connected in a follow-up once its actual owner file is identified. Do not instantiate a second player visual alongside the old placeholder.
+This is not yet a skinned GLB/mocap character rig. Detailed hand IK, reload/recoil cycles, and device-specific visual/gameplay QA remain future work. Automated build success does not prove the character's appearance or performance on every Android device.
 
-## Current animation scope
-Idle, walk, run, aim, jump, fall, land, swim and climb procedural poses are supported. These are lightweight mesh-pivot animations, not a skinned motion-capture rig; weapon-specific hand IK and reload/recoil cycles remain future work.
+## Future NPC usage
+
+`SurvivorCharacterSystem` can manage player/NPC visuals through `syncPlayer`, `syncNpc`, `update`, `remove`, and `dispose`. NPC spawning is separate from the currently integrated local-player character selector.
