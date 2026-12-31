@@ -16,7 +16,7 @@ import {
 import type { FruitInstance, ThrownStone } from '../../systems/gameplay/fruitInteraction.ts';
 import { SEA_LEVEL, type IslandWorld } from '../../systems/world/islandWorld.ts';
 import { createCombatVfx } from './combatVfx.ts';
-import { createHighDetailSurvivor } from './highDetailSurvivor.ts';
+import { createHighDetailSurvivor, type SurvivorSex } from './highDetailSurvivor.ts';
 import { createIslandScene, type GuardVisualState } from './islandScene.ts';
 import { sampleOceanWaveHeight } from './waterSurface.ts';
 
@@ -126,7 +126,12 @@ export function createRenderer(
 
   // Detailed male survivor is the active local-player visual. Female is available
   // through createHighDetailSurvivor('female') for character selection/NPC spawning.
-  const playerVisual = createHighDetailSurvivor('male');
+  let playerSex: SurvivorSex = 'male';
+  let playerVisual = createHighDetailSurvivor(playerSex);
+  let currentSuitHex = getSuitColorHex('jungle');
+  let currentAccentHex = getVisorColorHex('obsidian');
+  let currentVisualScale = 1;
+  playerVisual.setAppearance(currentSuitHex, currentAccentHex, currentVisualScale);
   scene.add(playerVisual.group);
   const combatVfx = createCombatVfx(scene);
 
@@ -215,11 +220,24 @@ export function createRenderer(
       }
     },
     setCharacterAppearance(next: CharacterSettings): void {
-      playerVisual.setAppearance(
-        getSuitColorHex(next.suitId),
-        getVisorColorHex(next.visorId),
-        next.visualScale,
-      );
+      currentSuitHex = getSuitColorHex(next.suitId);
+      currentAccentHex = getVisorColorHex(next.visorId);
+      currentVisualScale = next.visualScale;
+      playerVisual.setAppearance(currentSuitHex, currentAccentHex, currentVisualScale);
+    },
+    setPlayerCharacterSex(nextSex: SurvivorSex): void {
+      if (nextSex === playerSex) return;
+      const oldGroup = playerVisual.group;
+      const position = oldGroup.position.clone();
+      const rotation = oldGroup.rotation.clone();
+      scene.remove(oldGroup);
+      playerVisual.dispose();
+      playerSex = nextSex;
+      playerVisual = createHighDetailSurvivor(playerSex);
+      playerVisual.group.position.copy(position);
+      playerVisual.group.rotation.copy(rotation);
+      playerVisual.setAppearance(currentSuitHex, currentAccentHex, currentVisualScale);
+      scene.add(playerVisual.group);
     },
     triggerFootSplash(x: number, y: number, z: number, kind: 'mud' | 'water' | 'wetSand'): void {
       islandScene.triggerFootSplash(x, y, z, kind);
